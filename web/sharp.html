@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>DreamSage: find what costs you sleep</title>
+<meta name="claude:search" content="Landing page for DreamSage, a phone app that compares your days with your nights. The first screen is a day you can drag around, where coffee, food and training throw shadows into the night. Dark blue and dusk pink. Has a waitlist form.">
+<meta name="description" content="Log what you eat, drink and do in a tap. DreamSage compares it with how you slept and how sharp you woke up, on your own data.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="assets/fonts.css"><link rel="stylesheet" href="assets/base.css">
+<style>
+body{background:var(--ink);color:var(--paper)}
+h1{font-size:clamp(42px,7vw,90px);line-height:.98;font-weight:800;letter-spacing:-.03em;max-width:17ch}
+h2{font-size:clamp(30px,4vw,48px);line-height:1.06;font-weight:800;letter-spacing:-.02em;max-width:18ch}
+.hero{background:linear-gradient(#14233B,#22364F 24%,#3C5673 calc(100% - 460px),#F0B3AE calc(100% - 285px))}
+.pitch{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px clamp(28px,5vw,72px);margin-top:26px}
+.lead{font-size:clamp(18px,1.6vw,20px);max-width:46ch;color:var(--sky)}
+.say{margin-top:clamp(24px,4vh,44px);min-height:86px;max-width:62ch;font-size:18px}
+.say strong{display:block;font-size:22px}
+#scene{display:block;width:100%;height:clamp(330px,46vh,470px);touch-action:pan-y;font:14px var(--day)}
+#wrap{position:relative;margin:-20px 0 -1px}
+.grab{position:absolute;padding:0;border:0;background:none;cursor:grab;touch-action:none;border-radius:14px}
+.grab:active{cursor:grabbing}.grab::after{content:"";position:absolute;left:50%;top:-16px;width:26px;height:10px;margin-left:-13px;border-block:2px solid var(--ink);opacity:.55}
+section{padding:clamp(72px,10vw,130px) 0}
+.sub{max-width:60ch;color:var(--sky);margin-top:16px}
+.tog{display:inline-flex;margin:28px 0 8px;background:var(--shade);border-radius:24px;padding:4px}
+.tog button{min-height:44px;padding:0 18px;border:0;border-radius:22px;background:none;color:var(--sky);font-size:16px}.tog button[aria-pressed=true]{background:var(--paper);color:var(--ink)}
+#nights{position:relative;height:300px;margin-top:22px}
+#nights i{position:absolute;bottom:48px;border-radius:5px 5px 0 0;background:var(--haze);transition:left .7s cubic-bezier(.6,0,.2,1)}#nights i.c{background:var(--belt)}
+#nights b{position:absolute;bottom:0;font-size:15px;line-height:1.2;transition:opacity .4s}#nights b.c{color:var(--belt)}
+#nights u{position:absolute;height:2px;background:var(--paper);transition:opacity .4s}
+.day{background:var(--belt);color:var(--ink)}
+.two{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(32px,6vw,90px);align-items:center}
+.day .sub{color:var(--ink)}
+.coin{display:grid;grid-template-columns:repeat(14,1fr);gap:6px;margin-top:30px;max-width:560px}.coin span{aspect-ratio:1;border-radius:50%;background:var(--ink)}.coin .o{background:none;border:3px solid var(--ink)}
+dl{margin:36px 0 0;display:grid;grid-template-columns:minmax(0,13ch) minmax(0,1fr);gap:22px 32px;font-size:18px}dt{font-weight:700;font-size:20px}dd{margin:0;max-width:62ch;color:var(--sky)}dt.ok{color:var(--lamp)}
+.ways{background:var(--shade)}.ways .two{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr)}
+.ways ul{list-style:none;padding:0;margin:30px 0 0;display:grid;gap:22px}.ways li strong{display:block;font-size:21px}.ways li{color:var(--sky)}.ways li strong{color:var(--paper)}
+.end{background:linear-gradient(var(--slate),#8B96AF 40%,var(--belt) 78%);padding-bottom:150px;position:relative}.end form{margin-top:28px}
+.end::after{content:"";position:absolute;inset:auto 0 0;height:60px;background:var(--ink)}.end .note{color:var(--ink)}
+@media(max-width:800px){.pitch{grid-template-columns:minmax(0,1fr)}.two,.ways .two{grid-template-columns:minmax(0,1fr)}.phone{margin-inline:auto}dl{grid-template-columns:minmax(0,1fr);gap:4px}dd{margin-bottom:20px}#nights{height:250px}.coin{grid-template-columns:repeat(7,1fr);max-width:320px}}
+</style>
+</head>
+<body data-page="sharp">
+<div class="hero">
+  <div class="in">
+    <nav class="top"><a class="brand" href="#"><svg viewBox="0 0 100 100" aria-hidden="true"><path fill="#F0B3AE" d="M0 0h100v58H0z"/><path fill="#3C5673" d="M0 58h100v42H0z"/><path fill="#F3F6FB" d="M31 58a19 19 0 0 1 38 0z"/><path fill="#F0B3AE" d="M31 58a19 19 0 0 1 38 0z" transform="matrix(1 0 -1.05 -1.65 60.9 153.7)"/></svg> DreamSage</a><a href="#join">Get early access</a></nav>
+    <h1 style="padding-top:clamp(8px,3vh,40px)">Your bad night started at lunch.</h1>
+    <div class="pitch"><p class="lead">Tap what you eat, drink and do. DreamSage lines it up with how you slept and how sharp you woke, until you can see what costs you.</p>
+    <div><form class="join" id="j1"><input id="e1" name="email" type="email" required autocomplete="email" placeholder="Your email" aria-label="Your email"><button class="go">Find my sleep triggers</button></form><p class="note" aria-live="polite">Coming to iPhone and Android. One email when you can try it.</p></div></div>
+    <p class="say" id="say" aria-live="polite"></p>
+  </div>
+  <div id="wrap"><svg id="scene" aria-hidden="true"></svg></div>
+</div>
+
+<section><div class="in">
+  <h2>The same 34 mornings, sorted by one question</h2>
+  <p class="sub">Each bar is how sharp someone felt on waking, from 1 to 5. In order, it looks like noise. Sorted by coffee after 14:00, it doesn’t.</p>
+  <div class="tog" role="group" aria-label="Order of the mornings"><button aria-pressed="false" data-o="0">In order</button><button aria-pressed="true" data-o="1">By late coffee</button></div>
+  <div id="nights" role="img" aria-label="34 example mornings. The ones after late coffee score lower on average than the others."></div>
+  <p class="note" style="color:var(--haze)">Example data, invented to show how the app works.</p>
+</div></section>
+
+<section class="day"><div class="in two">
+  <div><h2>Then find out if it’s really the coffee</h2>
+  <p class="sub">Maybe late coffee just happens on hard days. So DreamSage flips a coin for you: 14 days with, 14 without, in an order you didn’t pick. After four weeks you get a straight answer, including “no difference, stop worrying about it.”</p>
+  <div class="coin" role="img" aria-label="Twenty-eight days, half with coffee and half without, in random order" id="coin"></div></div>
+  <img class="phone" src="assets/patterns.webp" width="640" height="1385" alt="The Patterns screen: coffee after 2 pm goes with worse morning sharpness, 2.6 out of 5 with it and 4.1 without" loading="lazy">
+</div></section>
+
+<section class="ways"><div class="in two">
+  <img class="phone" src="assets/today.webp" width="640" height="1385" alt="The Today screen: a day’s coffee, workout and meals throwing shadows towards bedtime" loading="lazy">
+  <div><h2>Less than a minute a day</h2>
+  <ul><li><strong>Sleep and workouts arrive by themselves</strong>From Apple Health or Health Connect, if you allow it.</li><li><strong>Coffee, drinks and food are one tap</strong>From a widget on your home screen. You can add a time or a note, but you don’t have to.</li><li><strong>Mornings take 20 seconds</strong>How you slept, how sharp you feel, whether your head hurts. No sleep score telling you to feel worse than you do.</li></ul></div>
+</div></section>
+
+<section><div class="in">
+  <h2>What research can tell you, and what only you can</h2>
+  <dl>
+    <dt class="ok">Caffeine</dt><dd>Well tested. Pooled trials find it costs about 45 minutes of sleep, and that a coffee is best kept nearly nine hours from bed (<a href="https://doi.org/10.1016/j.smrv.2023.101764">Gardiner 2023</a>). A later trial found one small dose made no clear difference even four hours before (<a href="https://doi.org/10.1093/sleep/zsae230">Gardiner 2025</a>). So it depends on the dose, and on you.</dd>
+    <dt class="ok">Alcohol</dt><dd>Well tested. It cuts into REM sleep, from about two drinks (<a href="https://doi.org/10.1016/j.smrv.2024.102030">Gardiner 2024</a>).</dd>
+    <dt class="ok">Exercise</dt><dd>People who exercise regularly rate their sleep better, across trials (<a href="https://doi.org/10.3389/fpsyt.2021.664499">Xie 2021</a>).</dd>
+    <dt>Sugar, fast food, late meals</dt><dd>Open. The studies are small and disagree. If you suspect one of these, your own nights are the best evidence you’ll get.</dd>
+  </dl>
+  <p class="note" style="color:var(--haze)">Papers found through PubMed.</p>
+</div></section>
+
+<section class="end" id="join"><div class="in"><h2>Know what to change tomorrow</h2>
+  <form class="join" id="j2"><input id="e2" name="email" type="email" required autocomplete="email" placeholder="Your email" aria-label="Your email"><button class="go">Find my sleep triggers</button></form><p class="note" aria-live="polite">One email when you can try it. Nothing else.</p></div></section>
+<footer><div class="in"><p>Your log stays on your phone. There’s no account.</p><p>DreamSage is for habits and reflection. It isn’t a medical device and doesn’t diagnose, treat or prevent anything. If poor sleep or headaches keep coming back, see a doctor.</p></div></footer>
+<script src="assets/parts.js"></script><script src="assets/scene.js"></script><script src="assets/join.js"></script>
+<script>
+{
+  const items=[{kind:'coffee',at:15.5},{kind:'workout',at:12.25},{kind:'fastfood',at:18.75},{kind:'sweet',at:21.25}],svg=document.getElementById('scene'),wrap=document.getElementById('wrap'),say=document.getElementById('say'),names={coffee:'Coffee',workout:'Training',fastfood:'Fast food',sweet:'Something sweet'};
+  const words=e=>{const t=hhmm(e.at);
+    if(e.kind==='coffee'){const end=e.at+9;return[`Coffee at ${t} can still count at ${hhmm(end)}.`,end>23?'That’s past an 11 pm bedtime. Drag the cup earlier and watch its shadow let go of the night.':'That’s clear of an 11 pm bedtime. A small cup may fade sooner than this.']}
+    if(e.kind==='workout')return[`Training at ${t}.`,'People who train regularly rate their sleep better. This is one to keep.'];
+    if(e.kind==='fastfood')return[`Fast food at ${t}.`,'Research hasn’t settled what this does to a night. Yours can.'];
+    return[`Something sweet at ${t}.`,'Plenty of people suspect it. Nobody has shown it. That makes it worth testing on yourself.']};
+  const tell=e=>{const[a,b]=words(e),s=document.createElement('strong');s.textContent=a;say.replaceChildren(s,b)};
+  let g;const grabs=items.map((e,i)=>{const b=document.createElement('button');b.className='grab';b.type='button';b.setAttribute('role','slider');b.setAttribute('aria-label',names[e.kind]+', time of day');b.setAttribute('aria-valuemin',6.5);b.setAttribute('aria-valuemax',22.5);wrap.append(b);
+    const to=t=>{e.at=Math.max(6.75,Math.min(22.25,Math.round(t*4)/4));tell(e);draw()};
+    b.addEventListener('pointerdown',ev=>{b.setPointerCapture(ev.pointerId);const x0=ev.clientX,a0=e.at;tell(e);const mv=v=>to(a0+(v.clientX-x0)/g.px),up=()=>{b.removeEventListener('pointermove',mv)};b.addEventListener('pointermove',mv);b.addEventListener('pointerup',up,{once:true});b.addEventListener('pointercancel',up,{once:true})});
+    b.addEventListener('keydown',ev=>{const d={ArrowLeft:-.25,ArrowRight:.25,ArrowDown:-.25,ArrowUp:.25}[ev.key];if(d){ev.preventDefault();to(e.at+d)}});return b});
+  const draw=()=>{g=drawScene(svg,items,{ground:.36,size:60});if(!g)return;g.it.forEach((e,i)=>{const s=Math.max(48,g.size);Object.assign(grabs[i].style,{left:e.left+g.size/2-s/2+'px',top:g.ground-s+'px',width:s+'px',height:s+'px'});grabs[i].setAttribute('aria-valuenow',e.at);grabs[i].setAttribute('aria-valuetext',hhmm(e.at))})};
+  const seen=new ResizeObserver(draw);seen.observe(svg);tell(items[0]);
+
+  const N=[[3,1],[3,1],[2,1],[4,0],[4,0],[4,0],[4,0],[5,0],[4,0],[4,0],[2,1],[2,1],[4,0],[3,1],[4,0],[3,0],[5,0],[4,0],[2,1],[3,1],[3,1],[4,0],[4,0],[3,1],[3,1],[3,1],[4,0],[2,1],[3,1],[4,0],[3,1],[2,1],[2,1],[2,1]],box=document.getElementById('nights'),mean=c=>{const a=N.filter(n=>n[1]===c);return a.reduce((s,n)=>s+n[0],0)/a.length};
+  box.innerHTML=N.map(([v,c])=>`<i class="${c?'c':''}" style="height:${v*16}%"></i>`).join('')+['Late coffee','No late coffee'].map((t,i)=>`<b class="${i?'':'c'}">${t}<br>average ${mean(i?0:1).toFixed(1)}</b>`).join('')+[1,0].map(c=>`<u style="bottom:calc(48px + ${mean(c)*16}%)"></u>`).join('');
+  const bars=[...box.querySelectorAll('i')],labs=[...box.querySelectorAll('b')],avg=[...box.querySelectorAll('u')],late=N.filter(n=>n[1]).length;
+  const lay=on=>{const w=100/(N.length+1.6);let a=0,b=0;N.forEach(([,c],i)=>{const k=on?(c?a++:late+1.6+b++):i+(i>=N.length?0:0);bars[i].style.left=k*w+'%';bars[i].style.width=w*.74+'%'});labs[0].style.left='0';labs[1].style.left=avg[1].style.left=(late+1.6)*w+'%';avg[0].style.left='0';avg[0].style.width=late*w-w*.26+'%';avg[1].style.width=(N.length-late)*w-w*.26+'%';for(const e of[...labs,...avg])e.style.opacity=on?1:0};
+  for(const t of document.querySelectorAll('.tog button'))t.addEventListener('click',()=>{document.querySelectorAll('.tog button').forEach(b=>b.setAttribute('aria-pressed',b===t));lay(+t.dataset.o)});lay(1);
+  document.getElementById('coin').innerHTML='0110100110010110100101100110'.split('').map(c=>`<span class="${+c?'':'o'}"></span>`).join('');
+}
+</script>
+</body></html>

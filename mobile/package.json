@@ -49,7 +49,8 @@
     "ios": "expo run:ios",
     "web": "expo start --web",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "web:parts": "npx --yes esbuild@0.25.12 ../web/parts.ts --bundle --minify-whitespace --format=iife --global-name=DS --outfile=../web/assets/parts.js"
   },
   "private": true
 }

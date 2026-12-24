@@ -40,6 +40,16 @@ jobs:
         with: { distribution: temurin, java-version: 21 }
       - run: npm ci
       - run: npx expo prebuild -p android --no-install
+      # The first lookup of Gradle's own plugins sometimes fails on a cold machine, so settle those before the long build.
+      - name: Resolve Gradle plugins
+        run: |
+          cd android
+          for wait in 20 60 120 0; do
+            ./gradlew help --no-daemon --info --console=plain > ../gradle-help.log 2>&1 && exit 0
+            grep -E "HTTP [345]|went wrong|Could not|timed out" ../gradle-help.log | sort -u | head -20
+            [ "$wait" = 0 ] || sleep "$wait"
+          done
+          tail -40 ../gradle-help.log; exit 1
       - run: cd android && ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a --no-daemon --console=plain
       - run: cp android/app/build/outputs/apk/release/app-release.apk DreamSage.apk
       - uses: actions/upload-artifact@v4

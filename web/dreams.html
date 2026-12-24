@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>DreamSage: a journal that asks back</title>
+<meta name="claude:search" content="Landing page for DreamSage, a dream journal app. You type a dream and the page answers with a question about your life. Dusk pink and dark blue with a soft serif. Has a waitlist form.">
+<meta name="description" content="Write down a dream and get a question worth thinking about. DreamSage keeps your dreams next to the days they came from.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="assets/fonts.css"><link rel="stylesheet" href="assets/base.css">
+<style>
+body{background:var(--mist);color:var(--ink)}
+h1,h2,.q,.d{font-family:var(--night)}
+h1{font-size:clamp(40px,6vw,78px);line-height:1.04;font-weight:700;letter-spacing:-.015em;max-width:15ch}
+h2{font-size:clamp(30px,4vw,50px);line-height:1.12;font-weight:700;max-width:20ch}
+.hero{background:linear-gradient(#CFDDEB,#F6E4E3 34%,#F0B3AE 92%)}
+.hero .in{padding-bottom:0}
+.lead{font-size:clamp(18px,1.7vw,21px);max-width:42ch;margin-top:20px}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.02fr);gap:clamp(28px,5vw,72px);align-items:end}
+.stage>div:first-child{padding:clamp(16px,5vh,60px) 0 clamp(30px,6vh,64px)}
+.sheet{background:var(--paper);border-radius:18px 18px 0 0;padding:26px 26px 20px}
+.sheet label{font-weight:700}
+textarea{display:block;width:100%;margin-top:10px;border:0;background:none;resize:none;font:400 clamp(20px,2vw,25px)/1.45 var(--night);color:var(--ink);min-height:150px;padding:4px 0}
+textarea:focus{outline:0}.sheet:focus-within{box-shadow:0 0 0 3px var(--ink)}
+.try{display:flex;flex-wrap:wrap;gap:8px}.try button{min-height:44px;padding:0 16px;border:0;border-radius:22px;background:var(--sky);color:var(--ink);font-weight:400;font-size:16px}.try button:hover{background:var(--belt)}
+.under{background:var(--ink);color:var(--paper);overflow:clip}
+.under .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.02fr);gap:clamp(28px,5vw,72px)}
+.under .l{padding:44px 0 72px;align-self:center}
+.cast{position:relative;padding:46px 30px 84px 60px;min-height:330px}.cast::before{content:"";position:absolute;inset:0 0 22px;background:var(--slate);clip-path:polygon(0 0,100% 0,118% 100%,14% 100%);right:-60px}
+.cast>*{position:relative}.q{font-size:clamp(25px,2.9vw,38px);line-height:1.24;font-weight:700}.cast p+p{margin-top:16px;color:var(--sky)}.cast a{color:var(--lamp);font-weight:700}
+section{padding:clamp(72px,10vw,130px) 0}
+.sub{max-width:58ch;margin-top:16px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:clamp(28px,5vw,64px);margin-top:44px}
+.d{font-size:24px;line-height:1.4;margin-bottom:20px}
+.pair svg{display:block;width:100%;height:230px;font:13px var(--day);background:linear-gradient(#CFDDEB,#F0B3AE 50%)}
+.pair p:last-child{margin-top:14px}
+.back{background:var(--belt)}
+#rows{margin-top:40px;display:grid;gap:20px}#rows div{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr);gap:20px;align-items:center;font:700 clamp(19px,2vw,25px) var(--night)}#rows span{display:grid;grid-template-columns:repeat(34,1fr);gap:2px;align-items:center}#rows i{aspect-ratio:1;border-radius:50%;background:var(--ink);transform:scale(.16);opacity:.6}#rows i.y{transform:none;opacity:1}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:clamp(32px,6vw,90px);align-items:center}
+.two ul{list-style:none;padding:0;margin:0;display:grid;gap:26px}.two li strong{display:block;font:700 25px/1.25 var(--night)}
+.end{background:linear-gradient(var(--mist),var(--belt) 74%);padding-bottom:0}.end form{margin-top:28px}.end .in{padding-bottom:84px}
+footer{background:var(--ink);color:var(--sky)}
+@media(max-width:800px){.stage,.under .in,.pair,.two{grid-template-columns:minmax(0,1fr)}.stage{gap:0}.stage>div:first-child{padding-bottom:28px}.under .in{gap:0}.under .cast{order:-1;padding:34px 10px 60px 34px;min-height:0}.under .l{padding:26px 0 56px}.phone{margin-inline:auto}#rows div{grid-template-columns:1fr;gap:6px}textarea{min-height:120px}}
+</style>
+</head>
+<body data-page="dreams">
+<div class="hero"><div class="in">
+  <nav class="top"><a class="brand" href="#"><svg viewBox="0 0 100 100" aria-hidden="true"><path fill="#F0B3AE" d="M0 0h100v58H0z"/><path fill="#14233B" d="M0 58h100v42H0z"/><path fill="#F3F6FB" d="M31 58a19 19 0 0 1 38 0z"/><path fill="#F0B3AE" d="M31 58a19 19 0 0 1 38 0z" transform="matrix(1 0 -1.05 -1.65 60.9 153.7)"/></svg> DreamSage</a><a href="#join">Get early access</a></nav>
+  <div class="stage">
+    <div><h1>Your dreams are trying to tell you something.</h1><p class="lead">Write one down. DreamSage won’t tell you what it means. It asks the question that helps you work it out.</p></div>
+    <div class="sheet"><label for="dream">What did you dream?</label><textarea id="dream" maxlength="2000" placeholder="I was late for a train and my old teacher was driving it through the sea."></textarea>
+      <div class="try" role="group" aria-label="Or start with a common one"><button type="button" data-t="My teeth were falling out and I kept catching them in my hand.">Teeth falling out</button><button type="button" data-t="Someone was chasing me and I couldn’t run.">Being chased</button><button type="button" data-t="My ex was in my garden like nothing had happened.">My ex again</button></div></div>
+  </div></div></div>
+<div class="under"><div class="in">
+  <div class="l"><form class="join" id="j1"><input id="e1" name="email" type="email" required autocomplete="email" placeholder="Your email" aria-label="Your email"><button class="go">Start my dream journal</button></form><p class="note" aria-live="polite" style="color:var(--sky)">Coming to iPhone and Android. One email when you can try it.</p></div>
+  <div class="cast" aria-live="polite" id="cast"></div>
+</div></div>
+
+<section><div class="in">
+  <h2>The same dream can come from two very different days</h2>
+  <p class="sub">So DreamSage keeps the day next to the dream. Sometimes it’s your ex. Sometimes you’ll wonder about the late-night pizza. It shows you both and leaves the verdict to you.</p>
+  <div class="pair">
+    <div><p class="d">“My teeth were falling out and I kept catching them.”</p><svg id="s1" role="img" aria-label="The day before: coffee in the morning, a stressful moment at four, wound down at ten"></svg><p>The day before: an awkward review at four.</p></div>
+    <div><p class="d">“My teeth again. This time my ex was counting them.”</p><svg id="s2" role="img" aria-label="The day before: coffee at five, a drink at eight, pizza at half past nine"></svg><p>The day before: wine, a message from an ex, pizza at half past nine.</p></div>
+  </div><p class="note">Example entries.</p>
+</div></section>
+
+<section class="back"><div class="in">
+  <h2>You’ve been here before</h2>
+  <p class="sub">One dream is a story. The one you’ve had nine times is worth a closer look. DreamSage notices what returns, and what your days looked like each time.</p>
+  <div id="rows"></div><p class="note" style="margin-top:22px">34 example nights, from the app’s sample journal.</p>
+</div></section>
+
+<section><div class="in two">
+  <img class="phone" src="assets/share-you.webp" width="640" height="1385" alt="A card that reads: You were in my dream last night. Ask me what you were doing." loading="lazy">
+  <ul>
+    <li><strong>Tell them they were in it</strong>Send a card that says so. What happened in the dream never goes on it, unless you tell them yourself.</li>
+    <li><strong>Nobody else reads your journal</strong>Your dreams stay on your phone. There’s no account, and we couldn’t read them if we wanted to.</li>
+    <li><strong>No dictionary of meanings</strong>Water doesn’t mean the same thing to a sailor and to someone who nearly drowned. Nobody has shown that symbols have fixed meanings, so we don’t sell you any.</li>
+    <li><strong>No quiz before you get anything</strong>You’ve already had your first question. It’s at the top of this page.</li>
+  </ul>
+</div></section>
+
+<section class="end" id="join"><div class="in"><h2>Tonight’s will be gone by breakfast. Keep it.</h2>
+  <form class="join" id="j2"><input id="e2" name="email" type="email" required autocomplete="email" placeholder="Your email" aria-label="Your email"><button class="go">Start my dream journal</button></form><p class="note" aria-live="polite">One email when you can try it. Nothing else.</p></div></section>
+<footer><div class="in"><p>What you type on this page stays in your browser. Only your email is sent, and only if you sign up.</p><p>DreamSage is for reflection. It isn’t therapy or a medical device. If nightmares keep coming back, a doctor can help. If you need to talk to someone now, <a href="https://findahelpline.com">find a helpline near you</a>.</p></div></footer>
+<script src="assets/parts.js"></script><script src="assets/scene.js"></script><script src="assets/join.js"></script>
+<script>
+{
+  const box=document.getElementById('dream'),cast=document.getElementById('cast');let last='',wait;
+  const put=(q,s,link)=>{const a=document.createElement('p');a.className='q';a.textContent=q;const b=document.createElement('p');b.textContent=s;if(link){const l=document.createElement('a');l.href='https://findahelpline.com';l.textContent='Find a helpline near you';b.append(' ',l)}cast.replaceChildren(a,b)};
+  const read=()=>{const t=box.value.trim();
+    if(DS.mentionsCrisis(t)){last='';return put('If this is close to how you feel awake, please talk to someone today.','In an emergency, call your local emergency number.',true)}
+    const src=t||box.placeholder,ids=DS.findSymbols(src),key=t?ids.join()||'none':'start';if(key===last)return;last=key;
+    if(!t)return put('What are you afraid of missing?','That’s the question for the train dream above. Type yours and it changes.');
+    if(!ids.length)return put('Which moment stayed with you after you woke up, and when did you last feel that way awake?','Keep typing, or sit with that one.');
+    const s=DS.symbol(ids[0]),more=ids.slice(1,3).map(i=>DS.symbol(i).label.toLowerCase());
+    put(s.ask,more.length?`We picked up “${s.label.toLowerCase()}”. There’s more to ask about ${more.join(' and ')}.`:`We picked up “${s.label.toLowerCase()}”. In the app, it sits next to the day you’d had.`)};
+  box.addEventListener('input',()=>{clearTimeout(wait);wait=setTimeout(read,350)});
+  for(const b of document.querySelectorAll('.try button'))b.addEventListener('click',()=>{box.value=b.dataset.t;read()});read();
+  const D={s1:[{kind:'coffee',at:8.5},{kind:'stress',at:16},{kind:'calm',at:22}],s2:[{kind:'coffee',at:17},{kind:'alcohol',at:19.7},{kind:'fastfood',at:21.9}]};
+  const seen=new ResizeObserver(es=>es.forEach(e=>drawScene(e.target,D[e.target.id],{size:40})));for(const id in D)seen.observe(document.getElementById(id));
+  const R={'Running late':[0,3,7,12,16,19,25,28,33],'Water':[2,6,11,15,20,24,29,32],'Family':[1,5,10,14,18,23,27,31]};
+  document.getElementById('rows').innerHTML=Object.entries(R).map(([k,v])=>`<div>${k}, ${v.length} times<span aria-hidden="true">${Array.from({length:34},(_,i)=>`<i class="${v.includes(i)?'y':''}"></i>`).join('')}</span></div>`).join('');
+}
+</script>
+</body></html>
