@@ -58,8 +58,8 @@ jobs:
           path: mobile/DreamSage.apk
 
   # Compiles the iPhone app and its widgets for the simulator. No Apple account or signing needed.
+  # Starts at once: Macs are scarce on GitHub and the queue can be long.
   ios:
-    needs: check
     runs-on: macos-26
     timeout-minutes: 60
     steps:

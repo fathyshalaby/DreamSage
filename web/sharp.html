@@ -33,11 +33,11 @@ section{padding:clamp(72px,10vw,130px) 0}
 .day .sub{color:var(--ink)}
 .coin{display:grid;grid-template-columns:repeat(14,1fr);gap:6px;margin-top:30px;max-width:560px}.coin span{aspect-ratio:1;border-radius:50%;background:var(--ink)}.coin .o{background:none;border:3px solid var(--ink)}
 dl{margin:36px 0 0;display:grid;grid-template-columns:minmax(0,13ch) minmax(0,1fr);gap:22px 32px;font-size:18px}dt{font-weight:700;font-size:20px}dd{margin:0;max-width:62ch;color:var(--sky)}dt.ok{color:var(--lamp)}
-.ways{background:var(--shade)}.ways .two{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr)}
-.ways ul{list-style:none;padding:0;margin:30px 0 0;display:grid;gap:22px}.ways li strong{display:block;font-size:21px}.ways li{color:var(--sky)}.ways li strong{color:var(--paper)}
+.movie{background:var(--shade)}
+.how{--ground:#3C5673;background:linear-gradient(var(--ink),var(--slate) 34%,#9C93A4 52%,var(--slate) 70%);padding-bottom:0}.how>.in:last-child{background:none}.how .note{margin:0;padding:0 0 32px;color:var(--sky)}
 .end{background:linear-gradient(var(--slate),#8B96AF 40%,var(--belt) 78%);padding-bottom:150px;position:relative}.end form{margin-top:28px}
 .end::after{content:"";position:absolute;inset:auto 0 0;height:60px;background:var(--ink)}.end .note{color:var(--ink)}
-@media(max-width:800px){.pitch{grid-template-columns:minmax(0,1fr)}.two,.ways .two{grid-template-columns:minmax(0,1fr)}.phone{margin-inline:auto}dl{grid-template-columns:minmax(0,1fr);gap:4px}dd{margin-bottom:20px}#nights{height:250px}.coin{grid-template-columns:repeat(7,1fr);max-width:320px}}
+@media(max-width:800px){.pitch{grid-template-columns:minmax(0,1fr)}.two{grid-template-columns:minmax(0,1fr)}.phone{margin-inline:auto}dl{grid-template-columns:minmax(0,1fr);gap:4px}dd{margin-bottom:20px}#nights{height:250px}.coin{grid-template-columns:repeat(7,1fr);max-width:320px}}
 </style>
 </head>
 <body data-page="sharp">
@@ -46,11 +46,17 @@ dl{margin:36px 0 0;display:grid;grid-template-columns:minmax(0,13ch) minmax(0,1f
     <nav class="top"><a class="brand" href="#"><svg viewBox="0 0 100 100" aria-hidden="true"><path fill="#F0B3AE" d="M0 0h100v58H0z"/><path fill="#3C5673" d="M0 58h100v42H0z"/><path fill="#F3F6FB" d="M31 58a19 19 0 0 1 38 0z"/><path fill="#F0B3AE" d="M31 58a19 19 0 0 1 38 0z" transform="matrix(1 0 -1.05 -1.65 60.9 153.7)"/></svg> DreamSage</a><a href="#join">Get early access</a></nav>
     <h1 style="padding-top:clamp(8px,3vh,40px)">Your bad night started at lunch.</h1>
     <div class="pitch"><p class="lead">Tap what you eat, drink and do. DreamSage lines it up with how you slept and how sharp you woke, until you can see what costs you.</p>
-    <div><form class="join" id="j1"><input id="e1" name="email" type="email" required autocomplete="email" placeholder="Your email" aria-label="Your email"><button class="go">Find my sleep triggers</button></form><p class="note" aria-live="polite">Coming to iPhone and Android. One email when you can try it.</p></div></div>
+    <div><form class="join" id="j1"><input id="e1" name="email" type="email" required autocomplete="email" placeholder="Your email" aria-label="Your email"><input class="pot" name="website" tabindex="-1" autocomplete="off" aria-hidden="true"><button class="go">Find my sleep triggers</button></form><p class="note" aria-live="polite">Coming to iPhone and Android. One email when you can try it. <a href="privacy">Privacy</a></p></div></div>
     <p class="say" id="say" aria-live="polite"></p>
   </div>
   <div id="wrap"><svg id="scene" aria-hidden="true"></svg></div>
 </div>
+
+<section class="movie" id="film"><div class="in">
+  <h2>Your whole day, in 25 seconds</h2>
+  <div class="film"><video playsinline preload="none" poster="assets/film-wide.webp" aria-label="DreamSage launch film, 25 seconds, with music and no speech"><source src="assets/film-tall.mp4" type="video/mp4" media="(max-width:640px)"><source src="assets/film-wide.mp4" type="video/mp4"></video><button type="button"><span><svg viewBox="0 0 16 18" aria-hidden="true"><path d="M0 0l16 9L0 18z" fill="currentColor"/></svg>Play the film</span></button></div>
+  <details class="says"><summary>What happens in the film</summary><p>A day goes by: one more coffee at 15:30, dinner on the sofa at 19:00, something sweet at 21:15. Each throws a shadow that reaches past bedtime. A dream follows, about a late train driven through the sea, and a question: “What are you afraid of missing?” Then the app: tap what you had, write what you dreamt, see what lines up. There is music and no speech.</p></details>
+</div></section>
 
 <section><div class="in">
   <h2>The same 34 mornings, sorted by one question</h2>
@@ -60,17 +66,13 @@ dl{margin:36px 0 0;display:grid;grid-template-columns:minmax(0,13ch) minmax(0,1f
   <p class="note" style="color:var(--haze)">Example data, invented to show how the app works.</p>
 </div></section>
 
+<section class="how" id="how"><div class="in"><h2>How it works, in less than a minute a day</h2><p class="sub">Sleep and workouts can arrive by themselves from Apple Health or Health Connect, if you allow it. The rest is a few taps.</p></div>
+<ol class="walk" tabindex="0" aria-label="A day with DreamSage, step by step"><li><div class="sink"><img src="assets/today.webp" width="640" height="1385" alt="The Today screen: coffee, a workout, a burger and an ice cream throw shadows towards an 11 pm bedtime" loading="lazy"></div><span class="when">During the day</span><h3>Tap what you had</h3><p>Coffee, a drink, fast food, a late meal. One tap each, from the app or a widget on your home screen.</p></li><li><div class="sink"><img src="assets/checkin.webp" width="640" height="1385" alt="The morning check-in: how did you sleep, how sharp do you feel, any headache" loading="lazy"></div><span class="when">Next morning</span><h3>Say how you woke up</h3><p>How you slept, how sharp you feel, whether your head hurts. It takes about 20 seconds, and there’s no sleep score to argue with.</p></li><li><div class="sink"><img src="assets/patterns.webp" width="640" height="1385" alt="The Patterns screen: coffee after 2 pm goes with worse morning sharpness, 2.6 out of 5 with it and 4.1 without" loading="lazy"></div><span class="when">After four weeks</span><h3>See what goes together</h3><p>DreamSage waits for 28 nights before it calls anything a pattern. Until then it says it doesn’t know yet.</p></li><li><div class="sink"><img src="assets/test.webp" width="640" height="1385" alt="The Today screen during a test: tonight, have coffee as usual, night 1 of 28" loading="lazy"></div><span class="when">Whenever you doubt it</span><h3>Put it to the test</h3><p>It tells you each day whether to have it or skip it, then compares the two.</p></li></ol><div class="in"><p class="note">Screens show example data.</p></div></section>
+
 <section class="day"><div class="in two">
   <div><h2>Then find out if it’s really the coffee</h2>
   <p class="sub">Maybe late coffee just happens on hard days. So DreamSage flips a coin for you: 14 days with, 14 without, in an order you didn’t pick. After four weeks you get a straight answer, including “no difference, stop worrying about it.”</p>
   <div class="coin" role="img" aria-label="Twenty-eight days, half with coffee and half without, in random order" id="coin"></div></div>
-  <img class="phone" src="assets/patterns.webp" width="640" height="1385" alt="The Patterns screen: coffee after 2 pm goes with worse morning sharpness, 2.6 out of 5 with it and 4.1 without" loading="lazy">
-</div></section>
-
-<section class="ways"><div class="in two">
-  <img class="phone" src="assets/today.webp" width="640" height="1385" alt="The Today screen: a day’s coffee, workout and meals throwing shadows towards bedtime" loading="lazy">
-  <div><h2>Less than a minute a day</h2>
-  <ul><li><strong>Sleep and workouts arrive by themselves</strong>From Apple Health or Health Connect, if you allow it.</li><li><strong>Coffee, drinks and food are one tap</strong>From a widget on your home screen. You can add a time or a note, but you don’t have to.</li><li><strong>Mornings take 20 seconds</strong>How you slept, how sharp you feel, whether your head hurts. No sleep score telling you to feel worse than you do.</li></ul></div>
 </div></section>
 
 <section><div class="in">
@@ -85,8 +87,8 @@ dl{margin:36px 0 0;display:grid;grid-template-columns:minmax(0,13ch) minmax(0,1f
 </div></section>
 
 <section class="end" id="join"><div class="in"><h2>Know what to change tomorrow</h2>
-  <form class="join" id="j2"><input id="e2" name="email" type="email" required autocomplete="email" placeholder="Your email" aria-label="Your email"><button class="go">Find my sleep triggers</button></form><p class="note" aria-live="polite">One email when you can try it. Nothing else.</p></div></section>
-<footer><div class="in"><p>Your log stays on your phone. There’s no account.</p><p>DreamSage is for habits and reflection. It isn’t a medical device and doesn’t diagnose, treat or prevent anything. If poor sleep or headaches keep coming back, see a doctor.</p></div></footer>
+  <form class="join" id="j2"><input id="e2" name="email" type="email" required autocomplete="email" placeholder="Your email" aria-label="Your email"><input class="pot" name="website" tabindex="-1" autocomplete="off" aria-hidden="true"><button class="go">Find my sleep triggers</button></form><p class="note" aria-live="polite">One email when you can try it. Nothing else. <a href="privacy">Privacy</a></p></div></section>
+<footer><div class="in"><p>Your log stays on your phone. There’s no account.</p><p>DreamSage is for habits and reflection. It isn’t a medical device and doesn’t diagnose, treat or prevent anything. If poor sleep or headaches keep coming back, see a doctor.</p><p><a href="privacy">Privacy notice</a></p></div></footer>
 <script src="assets/parts.js"></script><script src="assets/scene.js"></script><script src="assets/join.js"></script>
 <script>
 {

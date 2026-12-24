@@ -35,7 +35,9 @@ section{padding:clamp(72px,10vw,130px) 0}
 .pair p:last-child{margin-top:14px}
 .back{background:var(--belt)}
 #rows{margin-top:40px;display:grid;gap:20px}#rows div{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr);gap:20px;align-items:center;font:700 clamp(19px,2vw,25px) var(--night)}#rows span{display:grid;grid-template-columns:repeat(34,1fr);gap:2px;align-items:center}#rows i{aspect-ratio:1;border-radius:50%;background:var(--ink);transform:scale(.16);opacity:.6}#rows i.y{transform:none;opacity:1}
-.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:clamp(32px,6vw,90px);align-items:center}
+.how{--ground:#14233B;background:linear-gradient(var(--mist),#CFDDEB 30%,var(--belt) 62%,var(--ink) 80%);padding-bottom:0}.how h3{font-family:var(--night)}.how .note{margin:0;background:var(--ink);color:var(--sky);padding:0 0 40px}.how>.in:last-child{width:auto;padding-inline:max(20px,calc((100% - 1180px)/2));background:var(--ink)}
+.movie{padding-bottom:0}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:clamp(32px,6vw,90px);align-items:start}
 .two ul{list-style:none;padding:0;margin:0;display:grid;gap:26px}.two li strong{display:block;font:700 25px/1.25 var(--night)}
 .end{background:linear-gradient(var(--mist),var(--belt) 74%);padding-bottom:0}.end form{margin-top:28px}.end .in{padding-bottom:84px}
 footer{background:var(--ink);color:var(--sky)}
@@ -51,9 +53,15 @@ footer{background:var(--ink);color:var(--sky)}
       <div class="try" role="group" aria-label="Or start with a common one"><button type="button" data-t="My teeth were falling out and I kept catching them in my hand.">Teeth falling out</button><button type="button" data-t="Someone was chasing me and I couldn’t run.">Being chased</button><button type="button" data-t="My ex was in my garden like nothing had happened.">My ex again</button></div></div>
   </div></div></div>
 <div class="under"><div class="in">
-  <div class="l"><form class="join" id="j1"><input id="e1" name="email" type="email" required autocomplete="email" placeholder="Your email" aria-label="Your email"><button class="go">Start my dream journal</button></form><p class="note" aria-live="polite" style="color:var(--sky)">Coming to iPhone and Android. One email when you can try it.</p></div>
+  <div class="l"><form class="join" id="j1"><input id="e1" name="email" type="email" required autocomplete="email" placeholder="Your email" aria-label="Your email"><input class="pot" name="website" tabindex="-1" autocomplete="off" aria-hidden="true"><button class="go">Start my dream journal</button></form><p class="note" aria-live="polite" style="color:var(--sky)">Coming to iPhone and Android. One email when you can try it. <a href="privacy">Privacy</a></p></div>
   <div class="cast" aria-live="polite" id="cast"></div>
 </div></div>
+
+<section class="movie" id="film"><div class="in">
+  <h2>One day and the dream after it, in 25 seconds</h2>
+  <div class="film"><video playsinline preload="none" poster="assets/film-wide.webp" aria-label="DreamSage launch film, 25 seconds, with music and no speech"><source src="assets/film-tall.mp4" type="video/mp4" media="(max-width:640px)"><source src="assets/film-wide.mp4" type="video/mp4"></video><button type="button"><span><svg viewBox="0 0 16 18" aria-hidden="true"><path d="M0 0l16 9L0 18z" fill="currentColor"/></svg>Play the film</span></button></div>
+  <details class="says"><summary>What happens in the film</summary><p>A day goes by: one more coffee at 15:30, dinner on the sofa at 19:00, something sweet at 21:15. Each throws a shadow that reaches past bedtime. A dream follows, about a late train driven through the sea, and a question: “What are you afraid of missing?” Then the app: tap what you had, write what you dreamt, see what lines up. There is music and no speech.</p></details>
+</div></section>
 
 <section><div class="in">
   <h2>The same dream can come from two very different days</h2>
@@ -64,6 +72,9 @@ footer{background:var(--ink);color:var(--sky)}
   </div><p class="note">Example entries.</p>
 </div></section>
 
+<section class="how" id="how"><div class="in"><h2>How it works, from waking up to working it out</h2></div>
+<ol class="walk" tabindex="0" aria-label="A day with DreamSage, step by step"><li><div class="sink"><img src="assets/dream-new.webp" width="640" height="1385" alt="Writing a dream: I was late for a train and my old teacher was driving it through the sea" loading="lazy"></div><span class="when">Before you’re properly awake</span><h3>Write it down</h3><p>A few words are enough. A widget opens a blank page, so you get there before the dream goes.</p></li><li><div class="sink"><img src="assets/dream.webp" width="640" height="1385" alt="The dream with the day before it, and three questions to sit with, such as: What are you afraid of missing?" loading="lazy"></div><span class="when">A minute later</span><h3>Get a question</h3><p>It picks up what was in the dream, puts the day before next to it, and asks something about your life.</p></li><li><div class="sink"><img src="assets/patterns-dreams.webp" width="640" height="1385" alt="The Patterns screen: sweets in the evening go with more nightmares, on 60 percent of nights with and 16 percent without" loading="lazy"></div><span class="when">After four weeks</span><h3>See what your nights share</h3><p>Tap what you ate and did, and it looks for what goes with your nightmares and bad sleep. In this example, it’s sweets in the evening.</p></li><li><div class="sink"><img src="assets/share-you.webp" width="640" height="1385" alt="A card that reads: You were in my dream last night. Ask me what you were doing." loading="lazy"></div><span class="when">If you feel like it</span><h3>Tell them they were in it</h3><p>Send a card that says so. What happened in the dream never goes on it.</p></li></ol><div class="in"><p class="note">Screens show example data. Things that go together don’t prove that one causes the other, so the app lets you test it.</p></div></section>
+
 <section class="back"><div class="in">
   <h2>You’ve been here before</h2>
   <p class="sub">One dream is a story. The one you’ve had nine times is worth a closer look. DreamSage notices what returns, and what your days looked like each time.</p>
@@ -71,9 +82,8 @@ footer{background:var(--ink);color:var(--sky)}
 </div></section>
 
 <section><div class="in two">
-  <img class="phone" src="assets/share-you.webp" width="640" height="1385" alt="A card that reads: You were in my dream last night. Ask me what you were doing." loading="lazy">
+  <h2>Yours, and nobody else’s</h2>
   <ul>
-    <li><strong>Tell them they were in it</strong>Send a card that says so. What happened in the dream never goes on it, unless you tell them yourself.</li>
     <li><strong>Nobody else reads your journal</strong>Your dreams stay on your phone. There’s no account, and we couldn’t read them if we wanted to.</li>
     <li><strong>No dictionary of meanings</strong>Water doesn’t mean the same thing to a sailor and to someone who nearly drowned. Nobody has shown that symbols have fixed meanings, so we don’t sell you any.</li>
     <li><strong>No quiz before you get anything</strong>You’ve already had your first question. It’s at the top of this page.</li>
@@ -81,8 +91,8 @@ footer{background:var(--ink);color:var(--sky)}
 </div></section>
 
 <section class="end" id="join"><div class="in"><h2>Tonight’s will be gone by breakfast. Keep it.</h2>
-  <form class="join" id="j2"><input id="e2" name="email" type="email" required autocomplete="email" placeholder="Your email" aria-label="Your email"><button class="go">Start my dream journal</button></form><p class="note" aria-live="polite">One email when you can try it. Nothing else.</p></div></section>
-<footer><div class="in"><p>What you type on this page stays in your browser. Only your email is sent, and only if you sign up.</p><p>DreamSage is for reflection. It isn’t therapy or a medical device. If nightmares keep coming back, a doctor can help. If you need to talk to someone now, <a href="https://findahelpline.com">find a helpline near you</a>.</p></div></footer>
+  <form class="join" id="j2"><input id="e2" name="email" type="email" required autocomplete="email" placeholder="Your email" aria-label="Your email"><input class="pot" name="website" tabindex="-1" autocomplete="off" aria-hidden="true"><button class="go">Start my dream journal</button></form><p class="note" aria-live="polite">One email when you can try it. Nothing else. <a href="privacy">Privacy</a></p></div></section>
+<footer><div class="in"><p>The dream you type here stays in your browser. We only get your email address if you sign up.</p><p>DreamSage is for reflection. It isn’t therapy or a medical device. If nightmares keep coming back, a doctor can help. If you need to talk to someone now, <a href="https://findahelpline.com">find a helpline near you</a>.</p><p><a href="privacy">Privacy notice</a></p></div></footer>
 <script src="assets/parts.js"></script><script src="assets/scene.js"></script><script src="assets/join.js"></script>
 <script>
 {
