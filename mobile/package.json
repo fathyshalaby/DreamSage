@@ -40,6 +40,8 @@
   "devDependencies": {
     "@types/node": "^26.6.12",
     "@types/react": "~19.3.0",
+    "eslint": "^9.0.0",
+    "eslint-config-expo": "~58.0.4",
     "typescript": "~6.0.3",
     "vitest": "^5.1.2"
   },
@@ -50,7 +52,8 @@
     "web": "expo start --web",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "web:parts": "npx --yes esbuild@0.25.12 ../web/parts.ts --bundle --minify-whitespace --format=iife --global-name=DS --outfile=../web/assets/parts.js"
+    "web:parts": "npx --yes esbuild@0.25.12 ../web/parts.ts --bundle --minify-whitespace --format=iife --global-name=DS --outfile=../web/assets/parts.js",
+    "lint": "expo lint"
   },
   "private": true
 }

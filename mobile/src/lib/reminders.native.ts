@@ -9,6 +9,7 @@ const MORNING = 'morning';
 export async function setReminders(on: boolean, bedtime: string): Promise<boolean> {
   await N.cancelAllScheduledNotificationsAsync();
   if (!on) return false;
+  // eslint-disable-next-line import/namespace -- exported through a types file the rule doesn't follow
   if (Platform.OS === 'android') await N.setNotificationChannelAsync('daily', { name: 'Daily reminders', importance: N.AndroidImportance.DEFAULT });
   const { granted } = await N.requestPermissionsAsync();
   if (!granted) return false;

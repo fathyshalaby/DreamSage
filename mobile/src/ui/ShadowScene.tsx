@@ -21,11 +21,14 @@ export function ShadowScene({ dayKey, events, bedtime, width, height = 300, now,
   const px = width / (TO - FROM); const x = (h: number) => (h - FROM) * px;
   const ground = top + (height - top) * 0.52; const size = Math.min(34, width / 11);
   const sorted = [...events].sort((a, b) => a.at.localeCompare(b.at));
-  let prev = -99;
+  const hours = sorted.map((e) => Math.max(FROM + 0.4, Math.min(TO - 1.6, hoursInto(dayKey, e.at))));
+  // Things close together stand side by side instead of on top of each other.
+  const lefts = hours.reduce<number[]>((done, h) => {
+    const wanted = Math.max(x(h) - size / 2, done.length ? done[done.length - 1] + size * 0.82 : 4);
+    return [...done, Math.max(4, Math.min(width - size - 4, wanted))];
+  }, []);
   const items = sorted.map((e, i) => {
-    const h = Math.max(FROM + 0.4, Math.min(TO - 1.6, hoursInto(dayKey, e.at)));
-    let left = x(h) - size / 2; if (left < prev + size * 0.82) left = prev + size * 0.82;
-    left = Math.max(4, Math.min(width - size - 4, left)); prev = left;
+    const h = hours[i]; const left = lefts[i];
     const len = KINDS[e.kind].shadow * px; const drop = (height - ground) * [0.34, 0.52, 0.43][i % 3];
     const s = size / 24; const tall = 24 - TOPS[e.kind];
     return { e, body: `matrix(${s} 0 0 ${s} ${left} ${ground - size})`, shade: `matrix(${s} 0 ${-len / tall} ${-drop / tall} ${left + (len * 24) / tall} ${ground + (drop * 24) / tall})`, crosses: h + KINDS[e.kind].shadow > bed };
