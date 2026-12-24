@@ -1,5 +1,52 @@
 # DreamSage
 
+Your days cast shadows into your nights. DreamSage is a phone app that puts what you ate, drank and did next to how you slept and what you dreamt, and shows which of it lines up for you.
+
+- `mobile/` is the app, for iPhone and Android (Expo SDK 58, TypeScript).
+- `web/` holds the two landing pages, one for people who want to be sharp and one for people who want to understand their dreams.
+- The `.js` files in this folder are the earlier web prototype. They don't run on their own and nothing uses them. Its description is at the end of this file.
+
+## Run the app
+
+The app uses Apple Health, Health Connect and home-screen widgets, so it needs a real build. Expo Go can't open it.
+
+```
+cd mobile
+npm ci
+npm test
+npm run typecheck
+npx expo start --web        # quick look in a browser, without health data or widgets
+npx expo run:android        # needs Android Studio
+npx expo run:ios            # needs a Mac with Xcode
+```
+
+Every push builds an installable Android app and an iPhone simulator app: open the latest "Mobile app" run under Actions and download `android-apk` or `ios-simulator`.
+
+## Put it on your iPhone with TestFlight
+
+You need a paid Apple Developer account and a free Expo account. You don't need a Mac.
+
+```
+cd mobile
+npx eas-cli@latest login
+npx eas-cli@latest build --platform ios --profile production --auto-submit
+```
+
+It asks you to sign in to Apple and sets up the certificates. When Apple has processed the build, add yourself as an internal tester in App Store Connect and open TestFlight on your phone.
+
+## How it decides what is a pattern
+
+- Nothing is compared until there are 8 nights with something and 8 without, and nothing is called a possible pattern before 28 nights.
+- It uses a permutation test, adjusted for the number of comparisons made.
+- A pattern only says two things happen together. The four-week test, on nights chosen at random in advance, is how you find out whether one causes the other.
+- A day with nothing logged counts as a "no" only if you marked the day complete.
+
+Everything is stored on the phone. There is no account and no server. The app is for reflection and habits; it is not a medical device.
+
+---
+
+# The earlier web prototype
+
 ## Description
 
 DreamSage is a comprehensive web application designed to help users track, analyze, and share their dreams. Built with React and powered by Supabase, this app offers a rich set of features for dream enthusiasts and those interested in exploring their subconscious mind.

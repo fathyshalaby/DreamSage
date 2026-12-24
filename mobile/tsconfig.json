@@ -1,0 +1,5 @@
+{
+  "extends": "expo/tsconfig.base",
+  "compilerOptions": { "strict": true, "types": ["node"] },
+  "include": ["src", "test", "expo-env.d.ts", ".expo/types/**/*.ts"]
+}

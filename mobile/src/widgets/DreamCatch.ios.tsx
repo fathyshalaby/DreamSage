@@ -1,0 +1,27 @@
+import { Image, Text, VStack } from '@expo/ui/swift-ui';
+import { containerBackground, font, foregroundStyle, widgetURL } from '@expo/ui/swift-ui/modifiers';
+import { createWidget, type WidgetEnvironment } from 'expo-widgets';
+import type { DreamProps } from './types';
+
+const DreamCatch = (props: DreamProps, env: WidgetEnvironment) => {
+  'widget';
+  const root = [containerBackground('#F0B3AE', 'widget'), widgetURL('dreamsage://dream/new')];
+  if (env.widgetFamily === 'accessoryCircular') {
+    return <VStack modifiers={root}><Image systemName="pencil.and.scribble" size={22} /></VStack>;
+  }
+  if (env.widgetFamily === 'accessoryRectangular') {
+    return (
+      <VStack alignment="leading" modifiers={root}>
+        <Text modifiers={[font({ weight: 'semibold', size: 15 })]}>What did you dream?</Text>
+        <Text modifiers={[font({ size: 13 })]}>Tap before it fades</Text>
+      </VStack>
+    );
+  }
+  return (
+    <VStack alignment="leading" spacing={8} modifiers={root}>
+      <Image systemName="pencil.and.scribble" size={24} color="#14233B" />
+      <Text modifiers={[font({ size: 18, weight: 'medium', design: 'serif' }), foregroundStyle('#14233B')]}>{props.prompt ?? 'What did you dream?'}</Text>
+    </VStack>
+  );
+};
+export default createWidget('DreamCatch', DreamCatch, { prompt: 'What did you dream?' });
