@@ -11,7 +11,7 @@ import { Table } from '../ui/Table';
 import { useCrumbs } from '../ui/useCrumbs';
 import { Wordmark } from '../ui/Wordmark';
 import { C, useWide } from '../ui/theme';
-import { inline, labelOf } from '../lib/kinds';
+import { inline, labelOf, needsWords } from '../lib/kinds';
 import { pickBackup } from '../lib/files';
 import { keepStorage } from '../lib/install';
 import { actions, cameFromSite, useStore } from '../lib/store';
@@ -93,7 +93,7 @@ export default function Welcome() {
   }
   if (step === 2) return (
     <Screen>{cameFromSite() ? <Gap h={20} /> : back}<Gap h={18} /><T look="title">What do you suspect?</T><Gap h={8} /><T soft>{s.lens === 'dreams' ? 'Is there something you think stirs up your dreams?' : 'Is there something you think costs you sleep?'} We’ll put it first and tell you when the nights back you up, or don’t.</T><Gap h={26} />
-      <Table picked={s.suspect} start={9} only={(k) => k !== 'mind'} onPick={(suspect) => { actions.patch({ suspect }); setTimeout(() => setStep(3), 280); }} /><Gap h={12} />
+      <Table picked={s.suspect} start={9} only={(k) => !needsWords(k)} onPick={(suspect) => { actions.patch({ suspect }); setTimeout(() => setStep(3), 280); }} /><Gap h={12} />
       {s.suspect && cameFromSite() ? <><Button label={`Go on with ${inline(s.suspect)}`} onPress={() => setStep(3)} /><Gap h={12} /></> : null}
       <Button quiet label="I have no idea yet" onPress={() => { actions.patch({ suspect: undefined }); setStep(3); }} />
     </Screen>
@@ -107,7 +107,7 @@ export default function Welcome() {
         <T look="title">When is your night?</T><Gap h={8} /><T soft>Roughly is fine.</T><Gap h={28} />
         <View style={{ gap: 26 }}><TimeField big label="Bed" value={s.bedtime} onChange={(bedtime) => actions.patch({ bedtime })} /><TimeField big label="Up" value={s.waketime} onChange={(waketime) => actions.patch({ waketime })} /></View>
         <View style={{ flex: 1, minHeight: 30 }} />
-        <T look="small" soft style={{ fontSize: 16, lineHeight: 23 }}>There’s no account, and nothing you enter leaves this device. This is for curiosity and habits. It isn’t a medical device and doesn’t diagnose anything.</T>
+        <T look="small" soft style={{ fontSize: 16, lineHeight: 23 }}>There’s no account, and what you enter stays on this device. If turning your voice into text needs outside help, we ask you first. This is for curiosity and habits. It isn’t a medical device and doesn’t diagnose anything.</T>
       </Column>
       <On place="bed">
         {/* The pillow is as wide as the night is long. */}

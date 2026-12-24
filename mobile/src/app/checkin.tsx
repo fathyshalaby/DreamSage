@@ -5,10 +5,12 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button, Column, Crumb, Gap, goBack, Halves, Page, Slice, Slices, T, TextButton, Thing, thud, TimeField, Top } from '../ui/kit';
 import { Sheet } from '../ui/Pillow';
 import { Bed } from '../ui/Bed';
+import { CameFrom } from '../ui/Reading';
 import { DayList } from '../ui/DayList';
 import { Nights } from '../ui/Nights';
 import { Table } from '../ui/Table';
 import { C, useWide } from '../ui/theme';
+import { connect } from '../lib/connect';
 import { SHARP, SLEPT } from '../lib/kinds';
 import { actions, getState, useStore } from '../lib/store';
 import { MIN_TOTAL, usableNights } from '../lib/patterns';
@@ -52,7 +54,7 @@ export default function CheckIn() {
     recalled: [last ? 'Did you dream?' : 'Do you remember a dream from that night?', (
       <View key="r" style={{ flex: 1 }}>
         <Sheet height={wide ? 170 : 130} pillow={wide ? 360 : 190} style={{ marginTop: 'auto' }} />
-        {line('Yes, let me write', false, C.butter, () => { actions.saveNight(key, { recalled: true }); move(1, 'nightmare'); router.push(`/dream/new?night=${key}&then=back`); })}
+        {line('Yes, let me tell you', false, C.butter, () => { actions.saveNight(key, { recalled: true }); move(1, 'nightmare'); router.push(`/dream/new?night=${key}&then=back`); })}
         {line('Yes, but no time', n?.recalled === true, C.milk, () => answer({ recalled: true }))}
         {line('Nothing left of it', n?.recalled === false, C.milk, () => answer({ recalled: false, nightmare: false }), true)}
       </View>)],
@@ -61,7 +63,8 @@ export default function CheckIn() {
       <Column key="y" style={{ paddingHorizontal: 22, paddingBottom: 44 }}>
         {day.length ? <><T soft>This is what’s on the table. Is anything missing?</T><Gap h={10} /><DayList events={day} /></> : <T soft>Nothing was logged. Add what you remember, or say there was nothing.</T>}
         <Gap h={16} /><Button label={day.length ? 'That’s everything' : 'There was nothing'} onPress={() => { actions.setClosed(key, true); move(1); }} />
-        <Gap h={34} /><T look="loud">Add something you forgot</T><Gap h={16} /><Table onPick={(k) => router.push(`/log?day=${key}&kind=${encodeURIComponent(k)}`)} />
+        <Gap h={10} /><Button quiet label={day.length ? 'Say what’s missing' : 'Say what it was like'} onPress={() => router.push(`/tell?day=${key}`)} />
+        <Gap h={34} /><T look="loud">Or tap what you forgot</T><Gap h={16} /><Table onPick={(k) => router.push(`/log?day=${key}&kind=${encodeURIComponent(k)}`)} />
         <TextButton label="I can’t remember" onPress={() => move(1)} />
       </Column>)],
   };
@@ -92,12 +95,14 @@ function Done({ night, nightKey }: { night?: Night; nightKey: string }) {
   // Only looks back a few days: nobody remembers a morning from last week.
   const missed = [1, 2, 3].map((i) => addDays(nightOf(new Date()), -i)).find((k) => s.nights.find((n) => n.key === k)?.quality === undefined && s.events.some((e) => dayKeyOf(e.at) === k));
   const things = [...new Map([...day].sort((a, b) => a.at.localeCompare(b.at)).map((e) => [e.kind, e])).values()].sort((a, b) => a.at.localeCompare(b.at)).slice(-4);
+  const dream = s.dreams.filter((d) => d.nightKey === nightKey).pop(); const links = dream ? connect(dream, s.events).filter((l) => dream.crumbs?.includes(l.event.id)).slice(0, 2) : [];
   const q = night?.quality; const how = ['awfully', 'badly', 'okay', 'well', 'great'][(q ?? 3) - 1];
   return (
     <Page place="bed">
       <Column max={680} style={{ flex: 1, paddingTop: inset.top + 34, paddingHorizontal: 22 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 18 }}>{q ? <Slice left={q} size={140} /> : null}<T look="title" style={{ flex: 1 }}>{q ? `You slept ${how}.` : 'That was your night.'}</T></View><Gap h={18} />
         <T style={{ fontSize: 18, lineHeight: 26 }}>{things.length ? `Here’s what you took to bed. One night can’t tell you ${(q ?? 3) > 3 ? 'whether any of it helped' : 'which of these did it, if any'}.` : 'You took nothing to bed that we know of.'}</T>
+        {dream ? <View style={{ marginTop: 22 }}>{links.length ? <><T look="loud">And it got into your dream.</T><Gap h={14} />{links.map((l) => <CameFrom key={l.event.id} event={l.event} link={l} night={nightKey} feeling={dream.feeling} size={56} />)}</> : null}<TextButton label="See your dream next to your day" onPress={() => router.push(`/dream/${dream.id}`)} /></View> : null}
         <View style={{ flex: 1, minHeight: 26 }} />
         <View style={{ flexDirection: 'row', gap: 16, paddingRight: 60 }}>{things.map((e) => <View key={e.id} style={{ alignItems: 'center' }}><Thing kind={e.kind} size={66} bites={1} /><T look="small" soft style={{ marginTop: 4 }}>{clock(e.at)}</T></View>)}</View>
       </Column>

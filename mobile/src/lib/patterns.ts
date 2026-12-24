@@ -25,7 +25,7 @@ export const exposureFor = (kind: DayKind): Exposure | undefined =>
   (isOwn(kind) ? { id: kind, kind, label: labelOf(kind), test: () => true } : EXPOSURES.find((x) => x.kind === kind));
 export const exposureById = (id: string) => (id.startsWith('own:') ? exposureFor(id as DayKind) : EXPOSURES.find((x) => x.id === id));
 /** Nobody can schedule stress, and an app shouldn't ask anyone to drink. */
-export const canTest = (kind: DayKind) => !['stress', 'alcohol', 'mind'].includes(kind);
+export const canTest = (kind: DayKind) => !['stress', 'alcohol', 'mind', 'did'].includes(kind);
 
 export type Level = 'gathering' | 'none' | 'maybe' | 'lead';
 

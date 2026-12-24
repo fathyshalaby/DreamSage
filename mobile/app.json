@@ -75,6 +75,13 @@
           "background": false
         }
       ],
+      [
+        "expo-speech-recognition",
+        {
+          "microphonePermission": "Nightcrumb listens while you tell it your day or your dream, and only then. The sound isn’t kept.",
+          "speechRecognitionPermission": "Nightcrumb turns what you say into text for your day or your dream."
+        }
+      ],
       "react-native-health-connect",
       [
         "expo-widgets",

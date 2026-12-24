@@ -2,7 +2,7 @@ export type Lens = 'sharp' | 'dreams';
 
 export type BuiltinKind =
   | 'coffee' | 'alcohol' | 'sweet' | 'fastfood' | 'latemeal' | 'dairy'
-  | 'workout' | 'nap' | 'stress' | 'screens' | 'calm' | 'mind';
+  | 'workout' | 'nap' | 'stress' | 'screens' | 'calm' | 'mind' | 'did';
 /** People add their own suspects. The name they typed is part of the kind, so nothing has to be looked up. */
 export type OwnKind = `own:${string}`;
 export type DayKind = BuiltinKind | OwnKind;
@@ -53,6 +53,8 @@ export interface State {
   dreams: Dream[];
   /** A dream being written. Saved on every keystroke, because people fall asleep halfway. */
   draft?: { text: string; nightKey: string };
+  /** A day being told. Kept like the dream, until it is on the table. */
+  telling?: { key: string; text: string };
   /** Days the user confirmed as fully logged, so "no coffee" means none, not "forgot". */
   closedDays: string[];
   experiment?: Experiment;
@@ -60,4 +62,10 @@ export interface State {
   reminders: boolean;
   healthConnected: boolean;
   usingExample: boolean;
+  /** The language they speak in, when it isn't the phone's. */
+  tongue?: string;
+  /** They agreed that the phone's or browser's speech service may hear them. */
+  voiceOut?: boolean;
+  /** Turning speech into text on the phone itself didn't work here. */
+  voiceHereFailed?: boolean;
 }

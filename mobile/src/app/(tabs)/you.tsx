@@ -5,7 +5,7 @@ import { Button, Chip, Gap, Napkin, Screen, T, TextButton, TimeField, Thing, Wra
 import { Table } from '../../ui/Table';
 import { C } from '../../ui/theme';
 import { APP } from '../../lib/brand';
-import { labelOf } from '../../lib/kinds';
+import { labelOf, needsWords } from '../../lib/kinds';
 import { actions, useStore } from '../../lib/store';
 import { healthAvailable, healthName, readHealth } from '../../lib/health';
 import { canInstall, install, installed, isAppleTouch, onInstallChange } from '../../lib/install';
@@ -29,7 +29,7 @@ export default function You() {
       <T look="head">What comes first</T><Gap h={12} />
       <Wrap><Chip radio label="Better mornings" on={s.lens === 'sharp'} onPress={() => actions.patch({ lens: 'sharp' })} /><Chip radio label="My dreams" on={s.lens === 'dreams'} onPress={() => actions.patch({ lens: 'dreams' })} /></Wrap>
       <Gap h={34} /><T look="head">Your suspect</T><Gap h={12} />
-      {choose ? <Table picked={s.suspect} only={(k) => k !== 'mind'} start={99} onPick={(suspect) => { actions.patch({ suspect }); setChoose(false); }} /> : <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>{s.suspect ? <Thing kind={s.suspect} size={56} /> : null}<View style={{ flex: 1 }}><T>{s.suspect ? labelOf(s.suspect) : 'You haven’t named one.'}</T><TextButton label={s.suspect ? 'Suspect something else' : 'Name one'} onPress={() => setChoose(true)} /></View></View>}
+      {choose ? <Table picked={s.suspect} only={(k) => !needsWords(k)} start={99} onPick={(suspect) => { actions.patch({ suspect }); setChoose(false); }} /> : <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>{s.suspect ? <Thing kind={s.suspect} size={56} /> : null}<View style={{ flex: 1 }}><T>{s.suspect ? labelOf(s.suspect) : 'You haven’t named one.'}</T><TextButton label={s.suspect ? 'Suspect something else' : 'Name one'} onPress={() => setChoose(true)} /></View></View>}
       {s.own.length ? <><Gap h={26} /><T look="head">Things you added</T>{s.own.map((k) => <View key={k} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 56 }}><Thing kind={k} size={40} /><T style={{ flex: 1 }}>{labelOf(k)}</T><TextButton label="Remove" name={`Remove ${labelOf(k)}`} onPress={() => actions.removeOwn(k)} /></View>)}<T look="small" soft>Removing one takes it off the table. Days that already have it keep it.</T></> : null}
       <Gap h={34} /><T look="head">Your night</T><Gap h={14} /><View style={{ gap: 14 }}><TimeField label="Bedtime" value={s.bedtime} onChange={(bedtime) => times({ bedtime })} /><TimeField label="Up at" value={s.waketime} onChange={(waketime) => times({ waketime })} /></View>
 
@@ -50,10 +50,11 @@ export default function You() {
       <Gap h={40} /><T look="head">Your data</T><Gap h={8} />
       <T>{web ? 'It’s in this browser and nowhere else. If you clear your browsing data, it’s gone, and we can’t get it back. A backup also moves you to the phone app.' : 'It’s on this phone and nowhere else. If you lose the phone, we can’t get it back, so keep a backup.'}</T><Gap h={16} />
       <View style={{ gap: 10 }}><Button quiet label="Save a backup" onPress={() => attempt('data', () => saveBackup(actions.backup()))} /><Button quiet label="Restore a backup" onPress={() => attempt('data', async () => { const j = await pickBackup(); if (!j) return; actions.restore(j); return 'Restored.'; })} /></View>{note('data')}<Gap h={8} />
+      {s.voiceOut ? <><T soft style={{ marginTop: 10 }}>When you talk, {web ? 'your browser' : 'your phone'} may use its maker’s speech service to turn it into text. You allowed that.</T><TextButton label="Ask me again next time" onPress={() => actions.patch({ voiceOut: undefined, voiceHereFailed: undefined })} /></> : null}
       {sure ? <View style={{ gap: 10, marginTop: 10 }}><T look="strong">Every day, night and dream will be gone for good.</T><Button danger label="Delete everything" onPress={() => { setReminders(false, s.bedtime).catch(() => {}); actions.deleteEverything(); }} /><Button quiet label="Keep it" onPress={() => setSure(false)} /></View> : <TextButton label="Delete everything" onPress={() => setSure(true)} />}
 
       <Gap h={40} /><T look="head">What we know and don’t</T><Gap h={8} />
-      <T soft>Coffee gets nine hours of crumbs because pooled trials found one cup can cut sleep when it’s drunk up to about nine hours before bed (Gardiner 2023). A later trial saw no effect from a small cup four hours before, so it varies. For everything else nobody has good numbers. Research on food and nightmares is thin, which is why {APP} compares your nights with each other and not with anyone else’s. It isn’t a medical device and doesn’t diagnose, treat or prevent anything.</T>
+      <T soft>Coffee gets nine hours of crumbs because pooled trials found one cup can cut sleep when it’s drunk up to about nine hours before bed (Gardiner 2023). A later trial saw no effect from a small cup four hours before, so it varies. For everything else nobody has good numbers. Dreams pick up things that mattered to you, mostly in the first two nights and again after five to seven (Nielsen 2004, van Rijn 2015, Eichenlaub 2019), so {APP} looks a week back for the same words. A match means that something is in both. It doesn’t say why. Research on food and nightmares is thin, which is why {APP} compares your nights with each other and not with anyone else’s. It isn’t a medical device and doesn’t diagnose, treat or prevent anything.</T>
     </Screen>
   );
 }

@@ -7,10 +7,11 @@ import { Chip, Gap, Napkin, On, Scale, T, TextButton, Wrap } from '../../ui/kit'
 import { Bed, coffeeInBed } from '../../ui/Bed';
 import { DayList } from '../../ui/DayList';
 import { Falling } from '../../ui/Falling';
+import { SayIt } from '../../ui/Talk';
 import { Table } from '../../ui/Table';
 import { useCrumbs } from '../../ui/useCrumbs';
 import { C, useWide } from '../../ui/theme';
-import { inline, labelOf, SLEPT } from '../../lib/kinds';
+import { inline, labelOf, needsWords, SLEPT } from '../../lib/kinds';
 import { exposureById } from '../../lib/patterns';
 import { actions, getState, useStore } from '../../lib/store';
 import { clock, dayKeyOf, nightOf, weekday } from '../../lib/time';
@@ -28,7 +29,7 @@ export default function Today() {
   const morning = now.getHours() >= 4 && !(s.lens === 'dreams' ? before?.recalled !== undefined && slept : slept);
   const test = s.experiment?.plan.find((d) => d.key === today); const closed = s.closedDays.includes(today);
   const pick = (kind: DayKind, from?: { x: number; y: number }) => {
-    if (kind === 'mind') return router.push('/log?kind=mind');
+    if (needsWords(kind)) return router.push(`/log?kind=${kind}`);
     const id = actions.log(kind); setLast(id); fall(getState().events.filter((e) => dayKeyOf(e.at) === today), id, from);
   };
   const fresh = events.find((e) => e.id === last); const late = coffeeInBed(today, events, s.bedtime);
@@ -40,7 +41,7 @@ export default function Today() {
       {s.lens === 'dreams' && before?.recalled === undefined ? (<>
         <T look="loud">Did you dream?</T><Gap h={14} />
         <Wrap>
-          <Chip label="Yes, let me write" onPress={() => router.push(`/dream/new?night=${night}&then=checkin`)} />
+          <Chip label="Yes, let me tell you" onPress={() => router.push(`/dream/new?night=${night}&then=checkin`)} />
           <Chip label="Nothing left of it" onPress={() => { actions.saveNight(night, { recalled: false, nightmare: false }); router.push('/checkin'); }} />
         </Wrap>
       </>) : (<>
@@ -63,7 +64,7 @@ export default function Today() {
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: wide ? 'flex-start' : 'space-between', flexWrap: 'wrap', columnGap: 28 }}>
             <T look="title" style={wide ? { fontSize: 56, lineHeight: 64 } : undefined}>{weekday(today)}</T><TextButton label="Other days" onPress={() => router.push('/days')} />
           </View>
-          {ask}{plan}<Gap h={wide ? 18 : 16} />
+          {ask}{plan}<SayIt style={{ marginTop: 14 }} label={s.telling?.key === today ? 'Go on with your day' : 'Say how your day was'} hint="Or tap things as you have them." to="/tell" /><Gap h={wide ? 18 : 16} />
           <Table counts={counts} onPick={pick} start={wide ? 99 : 9} size={wide ? 122 : 104} across={wide ? 6 : 3} />
         </View>
         {wide ? <View style={{ width: 270, paddingTop: 18 }}><T look="head">On your table</T><Gap h={6} />{events.length ? <DayList events={events} /> : <T soft>Tap what you’ve had or done. Each one drops a crumb into tonight.</T>}</View> : null}

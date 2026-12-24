@@ -4,10 +4,13 @@ import type { DayEvent, DayKind, Dream, Night, Source, State, TestResult } from 
 import { dayKeyOf, newId, nightOf } from './time';
 import { exampleState } from './example';
 import { findSymbols } from './dreams';
+import { connect } from './connect';
 import { APP } from './brand';
 import { isKind, makeOwn } from './kinds';
 import { planExperiment } from './patterns';
 
+/** Things from the day that stand in the dream word for word. The dreamer can take them out again. */
+const clear = (d: Pick<Dream, 'text' | 'nightKey' | 'feeling' | 'nightmare'>) => connect(d, state.events).filter((l) => l.why === 'same').map((l) => l.event.id);
 const KEY = 'nightcrumb.v1';
 export const EMPTY: State = {
   onboarded: false, lens: 'sharp', bedtime: '23:00', waketime: '07:30', own: [], events: [], nights: [], dreams: [], closedDays: [], results: [],
@@ -78,13 +81,14 @@ export const actions = {
   removeOwn(kind: DayKind) { set({ own: state.own.filter((k) => k !== kind), suspect: state.suspect === kind ? undefined : state.suspect }); },
   saveDream(d: Pick<Dream, 'nightKey' | 'text'> & Partial<Dream>): string {
     const id = newId();
-    set({ dreams: [...state.dreams, { nightmare: false, lucid: false, ...d, id, symbols: d.symbols ?? findSymbols(d.text), createdAt: new Date().toISOString(), source: 'app' }], draft: undefined });
+    set({ dreams: [...state.dreams, { nightmare: false, lucid: false, ...d, id, symbols: d.symbols ?? findSymbols(d.text), crumbs: d.crumbs ?? clear({ nightmare: false, ...d }), createdAt: new Date().toISOString(), source: 'app' }], draft: undefined });
     actions.saveNight(d.nightKey, { recalled: true, ...(d.nightmare ? { nightmare: true } : {}) });
     return id;
   },
   updateDream(id: string, patch: Partial<Omit<Dream, 'id' | 'source' | 'createdAt'>>) {
     const old = state.dreams.find((d) => d.id === id); if (!old) return;
     const next = { ...old, ...patch };
+    if (patch.text !== undefined && !patch.crumbs) { const before = clear(old); next.crumbs = [...new Set([...(old.crumbs ?? []), ...clear(next).filter((x) => !before.includes(x))])]; }
     set({ dreams: state.dreams.map((d) => (d.id === id ? next : d)) });
     if (patch.nightmare !== undefined || patch.nightKey) actions.saveNight(next.nightKey, { recalled: true, nightmare: state.dreams.some((d) => d.nightKey === next.nightKey && d.nightmare) });
   },

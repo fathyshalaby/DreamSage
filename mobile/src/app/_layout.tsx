@@ -40,7 +40,7 @@ export default function Layout() {
         <Stack.Protected guard={onboarded}>
           <Stack.Screen name="(tabs)" />
           <Stack.Screen name="checkin" /><Stack.Screen name="log" options={{ presentation: 'modal' }} />
-          <Stack.Screen name="days" /><Stack.Screen name="day/[key]" /><Stack.Screen name="test" />
+          <Stack.Screen name="tell" /><Stack.Screen name="days" /><Stack.Screen name="day/[key]" /><Stack.Screen name="test" />
           <Stack.Screen name="dream/new" /><Stack.Screen name="dream/about" /><Stack.Screen name="dream/[id]" />
           <Stack.Screen name="share" options={{ presentation: 'modal' }} /><Stack.Screen name="widgets" />
         </Stack.Protected>

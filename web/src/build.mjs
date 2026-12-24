@@ -1,7 +1,7 @@
 // Writes the public pages from pages.mjs. sh sync-art.sh first if the app's drawings changed, then: node web/src/build.mjs
 import fs from 'node:fs'; import { dreams, privacy, sharp, TABLE, YESTERDAY, NOCRUMB } from './pages.mjs';
 const SITE = process.env.SITE || 'https://dreamsage-six.vercel.app'; const web = new URL('..', import.meta.url).pathname;
-const about = { sharp: 'Tap what you have during the day, say how you slept in the morning, and see which one is costing you.', dreams: 'Write down a dream and see which bits of yesterday got into it. It asks questions. It won’t tell you what things mean.', privacy: 'What Nightcrumb keeps about you, why, and how to have it deleted.' };
+const about = { sharp: 'Say or tap what you have during the day, say how you slept in the morning, and see which one is costing you.', dreams: 'Say or write down a dream and see which bits of yesterday got into it. It asks questions. It won’t tell you what things mean.', privacy: 'What Nightcrumb keeps about you, why, and how to have it deleted.' };
 const data = { sharp: { lens: 'sharp', state: [1, 0, 0, 0, 0], kinds: TABLE.map((x) => x[0]), say: TABLE.map((x) => x[4]) }, dreams: { lens: 'dreams', state: [], kinds: [], say: [...YESTERDAY.map((x) => x[4]), NOCRUMB] } };
 for (const [name, page] of Object.entries({ sharp: sharp(true), dreams: dreams(true), privacy: privacy() })) {
   const color = name === 'dreams' ? '#35160B' : '#C6DDF4'; const d = data[name];

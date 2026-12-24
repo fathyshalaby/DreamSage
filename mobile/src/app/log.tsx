@@ -3,7 +3,7 @@ import { View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Button, Chip, Close, Field, Gap, goBack, Screen, T, TextButton, TimeField, Wrap } from '../ui/kit';
 import { Table } from '../ui/Table';
-import { inline, isKind, labelOf } from '../lib/kinds';
+import { inline, isKind, labelOf, needsWords } from '../lib/kinds';
 import { actions, getState } from '../lib/store';
 import { atTime, clock, dayKeyOf, PARTS, shortDay } from '../lib/time';
 import type { DayKind } from '../lib/types';
@@ -17,7 +17,7 @@ export default function Log() {
   const [swap, setSwap] = useState(false);
   const [time, setTime] = useState(old ? clock(old.at) : past ? '19:30' : clock(new Date())); const [exact, setExact] = useState(!past || !!old);
   const [note, setNote] = useState(old?.note ?? '');
-  const mind = kind === 'mind'; const choose = !kind || swap;
+  const did = kind === 'did'; const mind = needsWords(kind); const choose = !kind || swap;
   if (p.id && !old) return <Screen><Close label="Back" /><Gap /><T>This isn’t on the table any more.</T></Screen>;
   const save = () => {
     const at = atTime(day, time);
@@ -32,13 +32,13 @@ export default function Log() {
   return (
     <Screen footer={choose ? undefined : <Button label={old ? 'Save changes' : mind ? 'Add it' : `Add ${inline(kind)}`} disabled={mind && !note.trim()} onPress={save} />}>
       <Close label={old ? 'Cancel' : 'Close'} /><Gap h={6} />
-      <T look="title">{choose ? 'What was it?' : mind ? 'What’s on your mind?' : labelOf(kind)}</T>
+      <T look="title">{choose ? 'What was it?' : did ? 'What did you do?' : mind ? 'What’s on your mind?' : labelOf(kind)}</T>
       {past ? <T soft style={{ marginTop: 4 }}>{shortDay(day)}</T> : null}
       <Gap h={22} />
       {choose ? <Table picked={kind} start={99} onPick={(k) => { setKind(k); setSwap(false); }} /> : (
         <View>
-          {mind ? <><T soft>Whatever you’re still turning over tends to show up in dreams. You can link it to one in the morning.</T><Gap h={14} /></> : null}
-          <Field autoFocus={mind && !old} multiline={mind} value={note} onChangeText={setNote} maxLength={140} aria-label={mind ? 'What’s on your mind' : 'A note'} placeholder={mind ? 'The call I keep putting off' : 'A note, if it matters'} style={mind ? { minHeight: 96, textAlignVertical: 'top' } : undefined} />
+          {mind ? <><T soft>{did ? 'Things that mattered to you are the ones that turn up in dreams, the same night or up to a week later.' : 'Whatever you’re still turning over can show up in a dream. We’ll look for it in the morning.'}</T><Gap h={14} /></> : null}
+          <Field autoFocus={mind && !old} multiline={mind} value={note} onChangeText={setNote} maxLength={140} aria-label={did ? 'What you did' : mind ? 'What’s on your mind' : 'A note'} placeholder={did ? 'Met my sister at the zoo' : mind ? 'The call I keep putting off' : 'A note, if it matters'} style={mind ? { minHeight: 96, textAlignVertical: 'top' } : undefined} />
           <Gap h={26} />
           {exact ? <TimeField label="When" value={time} onChange={setTime} /> : (<>
             <T look="strong">When, roughly?</T><Gap h={10} />

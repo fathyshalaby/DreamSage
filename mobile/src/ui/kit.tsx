@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type TextInputProps, type TextProps, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Haptics from 'expo-haptics';
@@ -181,9 +181,15 @@ export function TimeField({ value, onChange, label, big }: { value: string; onCh
   );
 }
 
-export function Field({ style, ...p }: TextInputProps) {
-  const [f, setF] = useState(false); const s = usePlace();
-  return <TextInput placeholderTextColor={s.soft} selectionColor={C.toast} {...p} onFocus={(e) => { setF(true); p.onFocus?.(e); }} onBlur={(e) => { setF(false); p.onBlur?.(e); }}
+/** `grow`: as tall as what is in it, and it keeps the newest line in sight while someone is talking. */
+export function Field({ style, grow, ...p }: TextInputProps & { grow?: boolean }) {
+  const [f, setF] = useState(false); const me = useRef<React.ComponentRef<typeof TextInput>>(null);
+  useEffect(() => {
+    if (Platform.OS !== 'web' || !p.multiline) return; const el = me.current as unknown as HTMLTextAreaElement | null; if (!el) return;
+    if (grow) { el.style.height = 'auto'; el.style.height = `${el.scrollHeight}px`; } else if (document.activeElement !== el) el.scrollTop = el.scrollHeight;
+  }, [p.value, p.multiline, grow]);
+ const s = usePlace();
+  return <TextInput ref={me} placeholderTextColor={s.soft} selectionColor={C.toast} {...p} onFocus={(e) => { setF(true); p.onFocus?.(e); }} onBlur={(e) => { setF(false); p.onBlur?.(e); }}
     style={[S.field, { backgroundColor: s.field, color: s.ink, borderColor: f ? s.main : s.field }, Platform.OS === 'web' && ({ outlineStyle: 'none' } as object), style]} />;
 }
 

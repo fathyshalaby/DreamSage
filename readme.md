@@ -54,6 +54,8 @@ It asks you to sign in to Apple and sets up the certificates. When Apple has pro
 - Nothing is compared until there are 8 nights with something and 8 without, and nothing is called a possible pattern before 28 nights.
 - It uses a permutation test, adjusted for the number of comparisons made.
 - A pattern only says two things happen together. The four-week test, on nights chosen at random in advance, is how you find out whether one causes the other.
+- You can say or type your whole day and your dream. The app sorts the day into things, and looks for words and subjects that are in both the day and the dream. This is word matching on the device, in English and German, with no AI service. It can miss things and be wrong, so everything it finds can be taken out.
+- Speech becomes text on the phone where the phone can do that. Otherwise, and in browsers, the maker's speech service may hear it, and the app asks first. The sound is never kept.
 - A day with nothing logged counts as a "no" only if you marked the day complete.
 
 Everything is stored on the phone, or in the browser. There is no account, and no server holds what people enter. The app is for reflection and habits; it is not a medical device.

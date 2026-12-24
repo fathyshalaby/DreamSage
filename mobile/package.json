@@ -19,6 +19,7 @@
     "expo-notifications": "~58.1.12",
     "expo-router": "~58.1.2",
     "expo-sharing": "~58.0.25",
+    "expo-speech-recognition": "^58.2.0",
     "expo-splash-screen": "~58.0.16",
     "expo-status-bar": "~58.0.6",
     "expo-system-ui": "~58.0.7",
