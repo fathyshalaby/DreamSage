@@ -31,7 +31,7 @@ export default function Share() {
   };
   const ids = Object.keys(cards) as Id[]; const [pick, setPick] = useState<Id>(d ? 'question' : 'pattern'); const id = cards[pick] ? pick : ids[0]; const c = id && cards[id]?.[1];
   if (!c) return <Screen><Close /><Gap /><T>There’s nothing to share yet. Cards appear once you’ve written a dream or found a pattern.</T></Screen>;
-  const one = c.things.length === 1; const long = c.line.length > 60;
+  const one = c.things.length === 1 && c.line.length <= 40; const type = c.line.length > 60 ? 27 : c.line.length > 40 ? 31 : 36;
   return (
     <Page place="butter">
       <Top><Close /></Top>
@@ -39,7 +39,7 @@ export default function Share() {
         <View style={{ flex: 1, justifyContent: 'center', paddingVertical: 18 }}>
           <View ref={ref} collapsable={false} style={{ alignSelf: 'center', width: 300, height: 533, overflow: 'hidden' }}>
             <On place={c.place} style={{ flex: 1, padding: 24, paddingBottom: 0, justifyContent: 'space-between', overflow: 'hidden' }}>
-              <View>{c.lead ? <T style={{ fontSize: 15, lineHeight: 20, marginBottom: 8 }}>{c.lead}</T> : null}<T maxFontSizeMultiplier={1} style={{ fontFamily: F.loud, fontSize: long ? 27 : 36, lineHeight: long ? 30 : 39, letterSpacing: -0.4 }}>{c.line}</T></View>
+              <View>{c.lead ? <T style={{ fontSize: 15, lineHeight: 20, marginBottom: 8 }}>{c.lead}</T> : null}<T maxFontSizeMultiplier={1} style={{ fontFamily: F.loud, fontSize: type, lineHeight: Math.round(type * 1.08), letterSpacing: -0.4 }}>{c.line}</T></View>
               <View style={{ flexDirection: 'row', justifyContent: 'flex-end', marginRight: -14, marginBottom: one ? -13 : -5 }}>{c.things.map((k) => <Thing key={k} kind={k} size={one ? 210 : 92} bites={one ? 3 : 2} />)}</View>
             </On>
             <Sheet height={c.things.length ? 60 : 150} pillow={c.things.length ? 54 : 200} things={c.things} />

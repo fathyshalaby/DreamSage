@@ -10,7 +10,7 @@ import type { DayKind } from '../lib/types';
 
 /** Adds something at another time or on another day, or changes something that is already there. */
 export default function Log() {
-  const p = useLocalSearchParams<{ kind?: string; day?: string; id?: string }>();
+  const p = useLocalSearchParams<{ kind?: string; day?: string; id?: string; dream?: string }>();
   const [old] = useState(() => getState().events.find((e) => e.id === p.id)); const today = dayKeyOf(new Date());
   const day = old ? dayKeyOf(old.at) : p.day && /^\d{4}-\d\d-\d\d$/.test(p.day) && p.day < today ? p.day : today; const past = day !== today;
   const [kind, setKind] = useState<DayKind | undefined>(old?.kind ?? (isKind(p.kind) ? p.kind : undefined));
@@ -21,11 +21,16 @@ export default function Log() {
   if (p.id && !old) return <Screen><Close label="Back" /><Gap /><T>This isn’t on the table any more.</T></Screen>;
   const save = () => {
     const at = atTime(day, time);
-    if (old) actions.updateEvent(old.id, { kind: kind!, at: at.toISOString(), note: note.trim() || undefined }); else actions.log(kind!, at, note);
+    if (old) actions.updateEvent(old.id, { kind: kind!, at: at.toISOString(), note: note.trim() || undefined }); 
+    else {
+      const id = actions.log(kind!, at, note); const d = getState().dreams.find((x) => x.id === p.dream);
+      // Added from a dream, so it was in there.
+      if (d) actions.updateDream(d.id, { crumbs: [...(d.crumbs ?? []), id] });
+    }
     goBack();
   };
   return (
-    <Screen footer={choose ? undefined : <Button label={old ? 'Save changes' : `Add ${inline(kind)}`} disabled={mind && !note.trim()} onPress={save} />}>
+    <Screen footer={choose ? undefined : <Button label={old ? 'Save changes' : mind ? 'Add it' : `Add ${inline(kind)}`} disabled={mind && !note.trim()} onPress={save} />}>
       <Close label={old ? 'Cancel' : 'Close'} /><Gap h={6} />
       <T look="title">{choose ? 'What was it?' : mind ? 'What’s on your mind?' : labelOf(kind)}</T>
       {past ? <T soft style={{ marginTop: 4 }}>{shortDay(day)}</T> : null}

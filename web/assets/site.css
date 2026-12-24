@@ -1,0 +1,15 @@
+@font-face { font-family: 'Bowlby One'; font-weight: 400; font-display: swap; src: url(loud.woff2) format('woff2'); }
+@font-face { font-family: 'Atkinson Hyperlegible Next'; font-weight: 300; font-display: swap; src: url(text-300.woff2) format('woff2'); }
+@font-face { font-family: 'Atkinson Hyperlegible Next'; font-weight: 400; font-display: swap; src: url(text-400.woff2) format('woff2'); }
+@font-face { font-family: 'Atkinson Hyperlegible Next'; font-weight: 700; font-display: swap; src: url(text-700.woff2) format('woff2'); }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; font-family: 'Atkinson Hyperlegible Next', Verdana, sans-serif; }
+a { color: inherit; text-underline-offset: 3px; } a:hover { text-decoration-thickness: 3px; }
+:focus-visible { outline: 3px solid #B8143A; outline-offset: 4px; }
+[style*="background: #35160B"] :focus-visible { outline-color: #FFD24A; }
+button svg { transition: transform .12s; } button:active svg { transform: scale(.95) rotate(-2deg); }
+video.film { display: block; width: 100%; aspect-ratio: 16 / 9; background: #C6DDF4; cursor: pointer; }
+@keyframes land { from { transform: translateY(-120px); } 70% { transform: none; } 85% { transform: translateY(-8px); } to { transform: none; } }
+div.land { animation: land .5s cubic-bezier(.5, 0, .9, .6); }
+@media (max-width: 640px) { video.film { aspect-ratio: 9 / 16; max-height: 86vh; width: auto; max-width: 100%; } }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }

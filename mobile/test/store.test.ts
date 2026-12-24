@@ -1,7 +1,7 @@
 import { beforeEach, describe as group, expect, it, vi } from 'vitest';
 const disk = new Map<string, string>();
 vi.mock('@react-native-async-storage/async-storage', () => ({ default: { getItem: async (k: string) => disk.get(k) ?? null, setItem: async (k: string, v: string) => { disk.set(k, v); }, removeItem: async (k: string) => { disk.delete(k); } } }));
-import { actions, getState } from '../src/lib/store';
+import { actions, getState, hydrate, takeBrought } from '../src/lib/store';
 
 beforeEach(async () => { await actions.deleteEverything(); disk.clear(); });
 
@@ -29,6 +29,14 @@ group('store', () => {
     expect(() => actions.restore('{"app":"other"}')).toThrow(); expect(getState().events).toHaveLength(1);
     actions.restore(old); expect(getState().events).toHaveLength(0); expect(getState().own).toEqual([]);
     actions.restore(mine); expect(getState().events).toHaveLength(1);
+  });
+  it('takes a dream from the landing page straight in, and only once', async () => {
+    disk.set('nightcrumb.handover', JSON.stringify({ lens: 'dreams', text: ' Back at school ' })); await hydrate();
+    const id = takeBrought(); expect(getState().dreams).toMatchObject([{ id, text: 'Back at school' }]); expect(getState()).toMatchObject({ onboarded: true, lens: 'dreams' });
+    expect(takeBrought()).toBeUndefined(); expect(disk.has('nightcrumb.handover')).toBe(false);
+  });
+  it('takes a suspect from the landing page without skipping the start', async () => {
+    disk.set('nightcrumb.handover', JSON.stringify({ lens: 'sharp', suspect: 'sweet' })); await hydrate(); expect(getState()).toMatchObject({ onboarded: false, suspect: 'sweet' }); expect(takeBrought()).toBeUndefined();
   });
   it('keeps the result when a test ends', () => {
     actions.startExperiment('coffee-late', '2026-03-01');

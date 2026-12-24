@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { AppState, Platform, View } from 'react-native';
-import { Stack } from 'expo-router';
+import { router, Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useFonts } from 'expo-font';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -8,7 +8,8 @@ import { AtkinsonHyperlegibleNext_300Light } from '@expo-google-fonts/atkinson-h
 import { AtkinsonHyperlegibleNext_400Regular } from '@expo-google-fonts/atkinson-hyperlegible-next/400Regular';
 import { AtkinsonHyperlegibleNext_700Bold } from '@expo-google-fonts/atkinson-hyperlegible-next/700Bold';
 import { BowlbyOne_400Regular } from '@expo-google-fonts/bowlby-one/400Regular';
-import { hydrate, subscribe, useStore } from '../lib/store';
+import { hydrate, subscribe, takeBrought, useStore } from '../lib/store';
+import { keepStorage } from '../lib/install';
 import { listenForReplies } from '../lib/reminders';
 import { syncWidgets } from '../widgets/sync';
 import { C } from '../ui/theme';
@@ -24,7 +25,7 @@ export default function Layout() {
   useEffect(() => {
     if (!ready) return;
     SplashScreen.hideAsync().catch(() => {});
-    if (Platform.OS === 'web') return;
+    if (Platform.OS === 'web') { const id = takeBrought(); if (id) { keepStorage(); setTimeout(() => router.push(`/dream/about?id=${id}`), 0); } return; }
     syncWidgets();
     const replies = listenForReplies();
     let timer: ReturnType<typeof setTimeout> | undefined;

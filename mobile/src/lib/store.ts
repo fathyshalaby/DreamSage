@@ -27,6 +27,9 @@ const HANDOVER = 'nightcrumb.handover';
 let arrived = false;
 /** True when the landing page has already explained the idea and asked what they came for. */
 export const cameFromSite = () => arrived;
+let brought: string | undefined;
+/** The dream someone wrote on the landing page, once. Goes straight to its crumbs. */
+export const takeBrought = () => { const id = brought; brought = undefined; return id; };
 export const getState = () => state;
 export const subscribe = (f: () => void) => { subs.add(f); return () => { subs.delete(f); }; };
 export const useStore = () => useSyncExternalStore(subscribe, getState, getState);
@@ -40,7 +43,8 @@ export async function hydrate() {
       await AsyncStorage.removeItem(HANDOVER); const h = JSON.parse(hand) as { lens?: unknown; suspect?: unknown; text?: unknown };
       if (!state.onboarded && (h.lens === 'sharp' || h.lens === 'dreams')) { state = { ...state, lens: h.lens }; arrived = true; }
       if (!state.onboarded && isKind(h.suspect)) state = { ...state, suspect: h.suspect };
-      if (typeof h.text === 'string' && h.text.trim()) set({ draft: { text: h.text.slice(0, 5000), nightKey: nightOf(new Date()) } });
+      // They asked for the crumbs, not for questions about bedtime. Those have a usual answer, and live under You.
+      if (typeof h.text === 'string' && h.text.trim()) { const draft = state.draft; brought = actions.saveDream({ nightKey: nightOf(new Date()), text: h.text.trim().slice(0, 5000) }); set({ onboarded: true, draft }); }
     }
   } catch (e) { console.warn('Could not read saved data', e); }
   subs.forEach((f) => f());

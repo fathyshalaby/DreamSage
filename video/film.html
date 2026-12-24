@@ -1,0 +1,87 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Nightcrumb film</title><link rel="stylesheet" href="../web/assets/site.css">
+<style>html,body{margin:0;overflow:hidden}#f{position:relative;overflow:hidden}#f>*{position:absolute}#f>svg{inset:0}.l{font-family:'Bowlby One';line-height:1.04;letter-spacing:-.01em}.b{font-weight:300;line-height:1.32}.s{font-weight:700;line-height:1.3}</style></head>
+<body><div id="f"></div><script type="module">
+import { ART, BITES, INK, SLICE, SLICE_BITES, lump } from '../web/src/art.gen.mjs';
+import { C, crumbInk, wordmark } from '../web/src/draw.mjs';
+// render(t) draws the exact frame at t seconds, so the film comes out the same every time. The music runs at 120 beats a minute: a beat is half a second.
+const q = new URLSearchParams(location.search), W = +q.get('w') || 1920, H = +q.get('h') || 1080, tall = H > W, f = document.getElementById('f'); f.style.width = W + 'px'; f.style.height = H + 'px';
+const cl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), seg = (t, a, b) => cl((t - a) / (b - a)), lerp = (a, b, x) => a + (b - a) * x, ease = (x) => { x = cl(x); return x * x * (3 - 2 * x); }, inn = (x) => cl(x) ** 3;
+const back = (x) => { x = cl(x); return 1 + 2.4 * (x - 1) ** 3 + 1.4 * (x - 1) ** 2; };
+const mark = (l) => l.map(([ink, d, w]) => (w ? `<path d="${d}" fill="none" stroke="${INK[ink]}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>` : `<path d="${d}" fill="${INK[ink]}" fill-rule="evenodd"/>`)).join('');
+const hole = (l, bg) => l.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r + .3}" fill="${bg}"/>`).join('');
+const thing = (kind, x, y, s, n, bg, rot = 0) => `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${s / 100}) translate(-50 -94)">${kind === 'slice' ? mark(SLICE) : mark(ART[kind].marks)}${hole(kind === 'slice' ? SLICE_BITES[n].flat() : BITES.slice(0, n).flat(), bg)}</g>`;
+const crumb = (k, x, y, r, c, o = 1) => `<path d="${lump(k)}" transform="translate(${x} ${y}) scale(${r})" fill="${c}" opacity="${o}"/>`;
+const PIL = 'M8 8C40 2 160 0 200 4V100H6C12 78 2 60 5 40 6 26 0 16 8 8Z';
+const M = tall ? 72 : 110, bedTop = H * (tall ? .68 : .66), sheet = H * (tall ? .85 : .87), line = 9;
+const say = (cls, s, x, y, w, size, color, o = 1) => (o <= 0 ? '' : `<div class="${cls}" style="left:${x}px;top:${y}px;width:${w}px;font-size:${size}px;color:${color};opacity:${o}">${s}</div>`);
+
+const DAY = [
+  { kind: 'coffee', a: 0, b: 2.85, at: .49, time: '16:10', text: 'One more coffee.' },
+  { kind: 'fastfood', a: 3, b: 4.85, at: .64, time: '19:40', text: 'Dinner on the sofa.' },
+  { kind: 'sweet', a: 5, b: 6.85, at: .775, time: '21:30', text: 'Something sweet.' },
+]; // Every thing gets a bite on its second, third and fourth beat.
+const bitesAt = (d) => (d.a ? [d.a + .5, d.a + 1] : [1, 1.5, 2]);
+const thingX = tall ? W * .53 : W * .7, thingS = tall ? 860 : 700, r0 = tall ? 24 : 23;
+// Each bite throws one crumb, which lands in the bed.
+const FALL = .55, fallen = DAY.flatMap((d, i) => bitesAt(d).map((b, j) => ({ t: b, at: W * d.at + (j - .6) * r0 * 2.1, k: i * 7 + j * 2 + 1, r: r0 * [1, .72, .55][j], c: crumbInk(d.kind), from: [[.24, -.62], [-.3, -.55], [.3, -.2]][j] })));
+const trail = Array.from({ length: 13 }, (_, i) => ({ t: 2.1 + i * .055, at: W * (.535 + i * .0265), k: i + 3, r: r0 * .56 * (1 - i / 17), c: C.trail }));
+const spot = (c, t) => { const x = seg(t, c.t, c.t + FALL), y0 = bedTop + c.from[1] * thingS, x0 = thingX + c.from[0] * thingS, y1 = sheet - c.r * .85; const hop = t > c.t + FALL ? Math.sin(Math.PI * seg(t, c.t + FALL, c.t + FALL + .22)) * r0 * 1.1 : 0; return [lerp(x0, c.at, x), lerp(y0, y1, x * x) - hop]; };
+const bed = (t, pw, show = 1) => { let s = `<g opacity="${show}"><path d="${PIL}" transform="translate(${W - pw} ${sheet - (sheet - bedTop) * .74}) scale(${pw / 200} ${((sheet - bedTop) * .74) / 100})" fill="${C.milk}"/><rect y="${sheet}" width="${W}" height="${line}" fill="${C.milk}"/></g>`; return s; };
+const crumbs = (t) => fallen.filter((c) => t >= c.t).map((c) => { const [x, y] = spot(c, t); return crumb(c.k, x, y, c.r, c.c); }).join('') + trail.filter((c) => t >= c.t).map((c) => crumb(c.k, c.at, sheet - c.r * .85, c.r * back(seg(t, c.t, c.t + .2)), c.c)).join('');
+
+function day(t) {
+  const up = inn(seg(t, 7, 7.75)), top = lerp(bedTop, -20, ease(seg(t, 6.95, 7.8))); let s = `<rect width="${W}" height="${H}" fill="${C.plate}"/>`, h = '';
+  for (const d of DAY) { if (t < d.a - .02 || t > d.b + .3) continue; const y = (1 - back(seg(t, d.a - .02, d.a + .32))) * thingS + inn(seg(t, d.b - .1, d.b + .12)) * thingS * 1.05; const bs = bitesAt(d), n = bs.filter((b) => t >= b).length, hit = bs.reduce((m, b) => (t >= b ? Math.max(m, 1 - (t - b) / .22) : m), 0);
+    s += thing(d.kind, thingX, bedTop + (d.kind === 'coffee' ? 10 : 12) + y, thingS * (1 - .035 * hit), n, C.plate, hit * 2.6 * (n % 2 ? 1 : -1));
+    const o = t >= d.a && t < d.b ? 1 : 0; h += say('l', d.time, M, tall ? 110 : 96, W, tall ? 250 : 230, C.crust, o) + say('b', d.text, M + 6, tall ? 390 : 344, tall ? W - 2 * M : W * .4, tall ? 72 : 62, C.crust, o); }
+  s += `<rect y="${top}" width="${W}" height="${H}" fill="${C.crust}"/>` + bed(t, W * .13) + crumbs(t);
+  h += say('l', 'Your day doesn’t stop at bedtime.', M, tall ? 200 : 130, W - 2 * M, tall ? 128 : 144, C.butter, ease(seg(t, 7.55, 7.8)));
+  return [s, h];
+}
+const wave = (y, t, amp, len, ph) => { let d = `M0 ${H + 60}V${y}`; for (let x = 0; x <= W + 20; x += 20) d += `L${x} ${(y + Math.sin(x / len + t * 1.7 + ph) * amp + Math.sin(x / len / 2.3 - t * 1.1) * amp * .5).toFixed(1)}`; return d + `V${H + 60}Z`; };
+const STARS = trail.concat(fallen.slice(0, 5)).map((c, i) => ({ ...c, x: W * ((i * .618 + .07) % 1), y: H * (tall ? .06 + ((i * .37) % .56) : .05 + ((i * .37) % .52)) })).map((c) => (c.x < W * (tall ? 1 : .52) && c.y < H * (tall ? .3 : .53) ? { ...c, x: tall ? c.x : W * .54 + c.x * .8, y: tall ? c.y + H * .28 : c.y } : c));
+const moonX = tall ? W * .62 : W * .75, moonY = tall ? H * .47 : H * .44, moonS = tall ? 640 : 560;
+function dream(t) {
+  const a = 9.5, sea = lerp(H + 80, H * (tall ? .79 : .76), ease(seg(t, 9.6, 11))) - inn(seg(t, 13.6, 14.25)) * H * 1.02, off = ease(seg(t, 9.5, 10.3)); let s = `<rect width="${W}" height="${H}" fill="${C.crust}"/><g transform="translate(0 ${off * H * .4})">${bed(t, W * .13)}</g>`;
+  STARS.forEach((c, i) => { const x = ease(seg(t, a + i * .03, a + 1.3 + i * .03)); s += crumb(c.k, lerp(c.at, c.x, x), lerp(sheet - c.r * .85, c.y, x), c.r * lerp(1, .62, x), i % 3 ? c.c : x > .5 ? C.butter : c.c); });
+  const g = ease(seg(t, 9.6, 11.1)), last = fallen[fallen.length - 2], mx = lerp(last.at, moonX, g), my = lerp(sheet - last.r, moonY, g) - Math.sin(g * Math.PI) * 60 - inn(seg(t, 13.5, 14.2)) * H * .75, sz = lerp(last.r * 1.8, moonS, g ** 1.6);
+  s += thing('sweet', mx, my + sz * .44, sz, 3, C.crust, lerp(-140, -8, g) + (t - 11) * 1.6 * seg(t, 11, 11.5));
+  const lift = seg(t, 9.6, 11), bx = lerp(-W * .2, W * (tall ? .24 : .4), ease(seg(t, 10.4, 13.6))), by = sea + 34 + Math.sin(t * 2.1) * 12, bs = tall ? 330 : 300;
+  s += thing('fastfood', bx, by + 14, bs, 2, C.crust, Math.sin(t * 2.1 + .8) * 6);
+  s += `<path d="${wave(sea, t, 14, 150, 0)}" fill="${C.plate}"/>`;
+  if (t > 10.8) for (let i = 0; i < 5; i++) { const w = moonS * (.42 - i * .06) * (1 + .12 * Math.sin(t * 3 + i * 1.7)); s += `<rect x="${moonX - w / 2 + Math.sin(t * 2.3 + i) * 14}" y="${sea + 44 + i * 34}" width="${w}" height="13" rx="6.5" fill="${i % 2 ? C.toast : C.jam}" opacity="${seg(t, 10.8, 11.4) * (1 - seg(t, 13.5, 13.8))}"/>`; }
+  const words = 'I was out at sea in a burger. There was a doughnut where the moon should be.'.split(' '); const o = 1 - ease(seg(t, 13.5, 13.75));
+  const h = say('b', words.map((w, i) => `<span style="opacity:${ease(seg(t, 10.2 + i * .125, 10.45 + i * .125))}">${w}</span>`).join(' '), M, tall ? 120 : 120, tall ? W - 2 * M : W * .47, tall ? 82 : 82, C.milk, o * (lift > 0 ? 1 : 0));
+  return [s, h];
+}
+const LEFT = [[14.95, 3], [15.25, 2], [15.55, 1]], NAMES = ['', 'Badly.', 'Okay.', 'Well.', 'Great.'];
+function morning(t) {
+  let left = 4; for (const [b, n] of LEFT) if (t >= b) left = n; const hit = LEFT.reduce((m, [b]) => (t >= b ? Math.max(m, 1 - (t - b) / .2) : m), 0);
+  const pop = back(seg(t, 14.3, 14.75)), s0 = tall ? 760 : 620, x = tall ? W * .5 : W * .7, y = tall ? H * .74 : H * .86; const out = ease(seg(t, 16.35, 16.75));
+  let s = `<rect width="${W}" height="${H}" fill="${C.plate}"/>`;
+  s += t < 14.3 ? '' : `<g opacity="${1 - out}">${thing('slice', x, y + (1 - pop) * H * .8, s0 * (1 - .04 * hit) * (1 - .3 * out), left, C.plate, hit * 3)}</g>`;
+  return [s, say('l', 'How did you sleep?', M, tall ? 150 : 150, tall ? W - 2 * M : W * .5, tall ? 138 : 136, C.crust, seg(t, 14.3, 14.4) * (1 - out)) + (t > 14.95 ? say('l', NAMES[left], M, tall ? H * .78 : H * .62, W, tall ? 150 : 150, C.jam, 1 - out) : '')];
+}
+const ROWS = [[5, 0, 3], [4, 0, 15], [3, 10, 2], [2, 3, 0]];
+function plot(t) {
+  const y0 = tall ? 640 : 300, step = tall ? 215 : 150, colA = tall ? 250 : W * .47, colW = tall ? (W - M - 250) / 2 : (W - M - W * .47) / 2, per = tall ? 5 : 8, gap = tall ? 68 : 56, cr = tall ? 27 : 23; let s = `<rect width="${W}" height="${H}" fill="${C.plate}"/>`, k = 0;
+  const items = []; ROWS.forEach(([v, a, b], r) => { [a, b].forEach((n, side) => { for (let i = 0; i < n; i++) items.push({ r, side, i, x: colA + side * colW + cr + (i % per) * gap, y: y0 + r * step + (n > per ? -gap / 2 : 0) + Math.floor(i / per) * (gap * .92) }); }); });
+  ROWS.forEach(([v], r) => { const p = back(seg(t, 16.6 + r * .08, 16.95 + r * .08)); s += thing('slice', colA - (tall ? 100 : 120), y0 + r * step + (tall ? 68 : 58), (tall ? 140 : 118) * Math.max(0, p), v - 1, C.plate); });
+  items.map((c, i) => ({ ...c, o: (i * 13) % 33 })).forEach((c) => { const a = 17 + c.o * .045, x = seg(t, a, a + .42); if (t < a) return; const hop = t > a + .42 ? Math.sin(Math.PI * seg(t, a + .42, a + .58)) * 14 : 0; s += crumb(c.i + c.r * 5 + c.side * 3, c.x, lerp(-60, c.y, x * x) - hop, cr, c.side ? C.milk : C.crust); });
+  const o = ease(seg(t, 16.6, 16.85)), late = ease(seg(t, 18.9, 19.15)); const ty = tall ? 130 : 200, tw = tall ? W - 2 * M : W * .32;
+  let h = say('l', 'A few weeks later', M, ty, tw, tall ? 118 : 92, C.crust, o * (1 - late)) + say('l', 'Late coffee, foggier mornings.', M, ty, tw, tall ? 118 : 88, C.crust, late);
+  h += say('s', 'After 2 pm', colA, y0 + 3 * step + (tall ? 110 : 96), colW, tall ? 40 : 38, C.crust, o) + say('s', 'None after 2 pm', colA + colW, y0 + 3 * step + (tall ? 110 : 96), colW, tall ? 40 : 38, C.crust, o) + say('b', 'Made-up example', M, tall ? H - 130 : H - 110, W, 36, C.softT, o);
+  return [s, h];
+}
+// Butter takes the picture in three bites, then the name loses a nibble.
+const MOUTH = [[1.02, .02, .46], [.62, .3, .5], [.1, .75, .75]];
+function end(t) {
+  let s = ''; MOUTH.forEach(([x, y, r], i) => { const p = seg(t, 20.25 + i * .25, 20.42 + i * .25); if (!p) return; const R = Math.hypot(W, H) * r * lerp(.8, 1, ease(p)); s += `<circle cx="${x * W}" cy="${y * H}" r="${R}" fill="${C.butter}"/>`; for (let j = 0; j < 26; j++) { const a = (j / 26) * 6.2832; s += `<circle cx="${x * W + Math.cos(a) * R}" cy="${y * H + Math.sin(a) * R}" r="${R * .135}" fill="${C.butter}"/>`; } });
+  if (t > 20.95) s += `<rect width="${W}" height="${H}" fill="${C.butter}"/>`; if (t < 21) return [s, ''];
+  const size = tall ? 142 : 236, p = back(seg(t, 21, 21.35)), bit = t >= 22, x = seg(t, 22, 22.45), hop = Math.sin(Math.PI * seg(t, 22.45, 22.65)) * size * .1; const parts = wordmark(size, C.crust, C.butter, C.jam).split('<svg');
+  const mark2 = parts[0] + '<svg' + parts[1].replace('style="', `style="opacity:${bit ? 1 : 0};`) + '<svg' + parts[2].replace('style="', `style="opacity:${bit ? 1 : 0};transform:translate(${-(1 - x) * size * .28}px,${-(1 - x * x) * size * .45 - hop}px);`);
+  const y = tall ? H * .39 : H * .33; return [s, `<div style="left:0;width:${W}px;top:${y}px;text-align:center;transform:scale(${.7 + .3 * p}) rotate(${(1 - p) * -4}deg);opacity:${seg(t, 21, 21.08)}">${mark2}</div>` + say('b', 'What you do by day turns up in your night.', W * .1, y + size * 1.55, W * .8, tall ? 62 : 58, C.crust, ease(seg(t, 22.4, 22.7))).replace('class="b" style="', 'class="b" style="text-align:center;text-wrap:balance;') + say('s', 'Try it in your browser', W * .1, y + size * 1.55 + (tall ? 220 : 130), W * .8, tall ? 46 : 42, C.crust, ease(seg(t, 22.8, 23.1))).replace('class="s" style="', 'class="s" style="text-align:center;')];
+}
+window.render = (t) => { let [s, h] = t < 9.5 ? day(t) : t < 14.25 ? dream(t) : t < 16.75 ? morning(t) : plot(t); if (t >= 16.35 && t < 16.75) { const p = plot(t); s += p[0].slice(p[0].indexOf('/>') + 2); h += p[1]; } if (t >= 20.25) { const e = end(t); h += `<svg style="inset:0" width="${W}" height="${H}">${e[0]}</svg>${e[1]}`; } f.innerHTML = `<svg width="${W}" height="${H}">${s}</svg>${h}`; };
+window.LEN = 24; window.ready = true; if (!q.has('render')) { const s = performance.now(); const go = () => { render(((performance.now() - s) / 1000) % LEN); requestAnimationFrame(go); }; go(); }
+</script></body></html>

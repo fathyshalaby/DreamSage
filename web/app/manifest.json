@@ -1,0 +1,20 @@
+{
+  "name": "Nightcrumb",
+  "short_name": "Nightcrumb",
+  "description": "Log your day in a tap, answer in the morning, and see what turns up in your night.",
+  "id": "/app/",
+  "start_url": "/app/",
+  "scope": "/app/",
+  "display": "standalone",
+  "background_color": "#C6DDF4",
+  "theme_color": "#C6DDF4",
+  "icons": [
+    { "src": "/app/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/app/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/app/icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Write down a dream", "url": "/app/dream/new" },
+    { "name": "Log something", "url": "/app/log" }
+  ]
+}

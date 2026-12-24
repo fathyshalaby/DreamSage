@@ -1,26 +1,41 @@
-# DreamSage
+# Nightcrumb
 
-Your days cast shadows into your nights. DreamSage is a phone app that puts what you ate, drank and did next to how you slept and what you dreamt, and shows which of it lines up for you.
+What you do by day turns up in your night. Nightcrumb puts what you ate, drank and did next to how you slept and what you dreamt, and shows which of it lines up for you.
 
-- `mobile/` is the app, for iPhone and Android (Expo SDK 58, TypeScript).
-- `web/` holds the two landing pages, one for people who want to be sharp and one for people who want to understand their dreams.
-- The `.js` files in this folder are the earlier web prototype. They don't run on their own and nothing uses them. Its description is at the end of this file.
+- `mobile/` is the app, for iPhone, Android and the browser (Expo SDK 58, TypeScript).
+- `web/` is the site: two landing pages, one for people who want better mornings and one for people who want to understand their dreams, and the browser version of the app under `/app`.
+- `video/` makes the launch film, picture and sound, from code.
+- The `.js` files in this folder are the earlier web prototype, called DreamSage. They don't run on their own and nothing uses them. Its description is at the end of this file.
 
 ## Run the app
 
-The app uses Apple Health, Health Connect and home-screen widgets, so it needs a real build. Expo Go can't open it.
+The phone app uses Apple Health, Health Connect and home-screen widgets, so it needs a real build. Expo Go can't open it. The browser version has everything apart from those and reminders.
 
 ```
 cd mobile
 npm ci
 npm test
 npm run typecheck
-npx expo start --web        # quick look in a browser, without health data or widgets
+npx expo start --web        # in a browser
 npx expo run:android        # needs Android Studio
 npx expo run:ios            # needs a Mac with Xcode
 ```
 
 Every push builds an installable Android app and an iPhone simulator app: open the latest "Mobile app" run under Actions and download `android-apk` or `ios-simulator`.
+
+## Change the site
+
+The pages are written in `web/src/pages.mjs` with the same drawings as the app. Don't edit the `.html` files; they are built.
+
+```
+sh web/src/sync-art.sh                                  # only if the app's drawings changed
+node web/src/build.mjs                                  # the pages. SITE=https://… sets the address in link previews
+cd mobile && node scripts/web-app.mjs                   # the browser app, into web/app
+NODE_PATH=$(npm root -g) node web/src/share.mjs         # link previews. Needs Playwright
+python3 video/sound.py film.wav && node video/render.js 1920 1080 web/assets/film-wide.mp4 film.wav
+```
+
+Signups stay closed until the host has `DATABASE_URL` (run `web/setup.sql` once), the privacy notice names who is responsible, and `SIGNUPS_OPEN` is `yes`.
 
 ## Put it on your iPhone with TestFlight
 
@@ -41,7 +56,7 @@ It asks you to sign in to Apple and sets up the certificates. When Apple has pro
 - A pattern only says two things happen together. The four-week test, on nights chosen at random in advance, is how you find out whether one causes the other.
 - A day with nothing logged counts as a "no" only if you marked the day complete.
 
-Everything is stored on the phone. There is no account and no server. The app is for reflection and habits; it is not a medical device.
+Everything is stored on the phone, or in the browser. There is no account, and no server holds what people enter. The app is for reflection and habits; it is not a medical device.
 
 ---
 

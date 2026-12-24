@@ -14,10 +14,10 @@ export async function paintCard(c: Card): Promise<Blob> {
   g.fillStyle = p.bg; g.fillRect(0, 0, W, bed);
   const wrap = (text: string) => { const out: string[] = []; let l = ''; for (const w of text.split(' ')) { const t = l ? `${l} ${w}` : w; if (g.measureText(t).width > W - 2 * M && l) { out.push(l); l = w; } else l = t; } return [...out, l]; };
   let y = M; if (c.lead) { g.font = `54px ${F.text}`; g.fillStyle = p.ink; g.fillText(c.lead, M, y + 50); y += 90; }
-  let px = c.line.length > 60 ? 97 : 130; let lines: string[] = [];
+  let px = c.line.length > 60 ? 97 : c.line.length > 40 ? 112 : 130; let lines: string[] = [];
   for (; px > 48; px -= 5) { g.font = `${px}px ${F.loud}`; lines = wrap(c.line); if (!lines.some((l) => g.measureText(l).width > W - 2 * M)) break; }
   g.fillStyle = p.ink; for (const l of lines) { y += px * 1.08; g.fillText(l, M, y); }
-  const one = c.things.length === 1; const size = one ? 756 : 331; const n = one ? 3 : 2;
+  const one = c.things.length === 1 && c.line.length <= 40; const size = one ? 756 : 331; const n = one ? 3 : 2;
   c.things.slice(0, 3).forEach((k, i) => {
     g.save(); g.translate(W - 36 - size * (c.things.length - i), bed + (one ? 47 : 18) - size); g.scale(size / 100, size / 100); g.beginPath(); g.rect(0, 0, 100, 94); g.clip();
     for (const [ink, d, w] of ART[artOf(k)].marks) { const col = INK[dark && ink === 'K' ? 'T' : ink]; const path = new Path2D(d); if (w) { g.strokeStyle = col; g.lineWidth = w; g.lineCap = g.lineJoin = 'round'; g.stroke(path); } else { g.fillStyle = col; g.fill(path, 'evenodd'); } }

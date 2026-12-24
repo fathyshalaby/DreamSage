@@ -1,6 +1,7 @@
 import { Pressable, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Button, Chip, Close, Gap, goBack, Screen, T, TextButton, Thing, thud, Wrap } from '../../ui/kit';
+import { Table } from '../../ui/Table';
 import { C } from '../../ui/theme';
 import { labelOf } from '../../lib/kinds';
 import { actions, useStore } from '../../lib/store';
@@ -23,14 +24,14 @@ export default function About() {
     <Screen place="bed" footer={<Button label={p.edit ? 'Done' : 'Next'} onPress={done} />}>
       <TextButton label="Back" onPress={() => (p.edit ? goBack() : router.replace(`/dream/new?id=${d.id}&back=1${p.then ? `&then=${p.then}` : ''}`))} /><Gap h={8} />
       <T look="title" style={{ fontSize: 34, lineHeight: 38 }}>{day.length ? `Any crumbs from ${name} in it?` : `Was anything from ${name} in it?`}</T><Gap h={16} />
-      <T soft>{day.length ? 'Take a bite out of what you recognise, even if it looked different.' : `Nothing was logged ${name}. Something on your mind, maybe?`}</T><Gap h={22} />
+      <T soft>{day.length ? 'Take a bite out of what you recognise, even if it looked different.' : 'Food, something you did, a thing on your mind. Tap it, or go on if nothing fits.'}</T><Gap h={22} />
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', rowGap: 22 }}>
         {day.map((e) => { const on = crumbs.includes(e.id); return (
           <Pressable key={e.id} role="checkbox" aria-checked={on} aria-label={`${labelOf(e.kind)}${e.note ? `, ${e.note}` : ''}`} onPress={() => toggle(e.id)} style={({ pressed }) => ({ width: '33.33%', alignItems: 'center', paddingHorizontal: 5, transform: [{ scale: pressed ? 0.94 : 1 }] })}>
             <Thing kind={e.kind} size={98} bites={on ? 2 : 0} /><T look={on ? 'strong' : 'body'} color={on ? C.butter : undefined} style={{ textAlign: 'center', marginTop: 6 }} numberOfLines={3}>{e.note ?? labelOf(e.kind)}</T>
           </Pressable>); })}
       </View>
-      <Gap h={10} /><TextButton label="Something else" name="Something that isn’t here" onPress={() => router.push(`/log?day=${d.nightKey}`)} />
+      {day.length ? <><Gap h={10} /><TextButton label="Something else" name="Something that isn’t here" onPress={() => router.push(`/log?day=${d.nightKey}&dream=${d.id}`)} /></> : <Table start={99} onPick={(k) => router.push(`/log?day=${d.nightKey}&dream=${d.id}&kind=${encodeURIComponent(k)}`)} />}
       <Gap h={34} /><T look="loud">How did it leave you?</T><Gap h={16} />
       <Wrap>{FEELINGS.map(([id, l]) => <Chip key={id} radio label={l} on={d.feeling === id} onPress={() => actions.updateDream(d.id, { feeling: d.feeling === id ? undefined : id })} />)}</Wrap>
       <Gap h={12} /><Wrap><Chip label="It was a nightmare" on={d.nightmare} onPress={() => actions.updateDream(d.id, { nightmare: !d.nightmare })} /><Chip label="I knew I was dreaming" on={d.lucid} onPress={() => actions.updateDream(d.id, { lucid: !d.lucid })} /></Wrap>

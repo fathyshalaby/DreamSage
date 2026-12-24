@@ -1,5 +1,5 @@
 {
-  "name": "dreamsage-web",
+  "name": "nightcrumb-web",
   "private": true,
   "type": "module",
   "dependencies": { "@neondatabase/serverless": "^1.0.0" }

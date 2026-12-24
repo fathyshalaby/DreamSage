@@ -24,7 +24,7 @@
     <noscript>Nightcrumb needs JavaScript, because everything you enter stays in your browser instead of on a server.</noscript>
     <div id="root"></div>
     <script>
-      if ('serviceWorker' in navigator && location.hostname !== 'localhost') window.addEventListener('load', function () { navigator.serviceWorker.register('%BASE%/sw.js', { scope: '%BASE%/' }); });
+      if ('serviceWorker' in navigator && location.hostname !== 'localhost') window.addEventListener('load', function () { navigator.serviceWorker.register('%BASE%/sw.js', { scope: '%BASE%' || '/' }); });
     </script>
   </body>
 </html>

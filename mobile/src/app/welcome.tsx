@@ -11,10 +11,10 @@ import { Table } from '../ui/Table';
 import { useCrumbs } from '../ui/useCrumbs';
 import { Wordmark } from '../ui/Wordmark';
 import { C, useWide } from '../ui/theme';
-import { labelOf } from '../lib/kinds';
+import { inline, labelOf } from '../lib/kinds';
 import { pickBackup } from '../lib/files';
 import { keepStorage } from '../lib/install';
-import { actions, cameFromSite, getState, useStore } from '../lib/store';
+import { actions, cameFromSite, useStore } from '../lib/store';
 import { atTime, dayKeyOf } from '../lib/time';
 import type { DayEvent, DayKind, Lens } from '../lib/types';
 
@@ -68,7 +68,7 @@ function Bite({ onStart }: { onStart: () => void }) {
 export default function Welcome() {
   const s = useStore(); const wide = useWide(); const inset = useSafeAreaInsets(); const { width } = useWindowDimensions(); const [step, setStep] = useState(cameFromSite() ? 2 : 0);
   const back = <TextButton label="Back" onPress={() => setStep(step - 1)} />;
-  const finish = () => { keepStorage(); actions.patch({ onboarded: true }); setTimeout(() => router.replace(getState().draft ? '/dream/new' : '/'), 0); };
+  const finish = () => { keepStorage(); actions.patch({ onboarded: true }); setTimeout(() => router.replace('/'), 0); };
   if (step === 0) return <Bite onStart={() => setStep(1)} />;
   if (step === 1) {
     const half = (lens: Lens, title: string, sub: string, inside: React.ReactNode) => (
@@ -94,6 +94,7 @@ export default function Welcome() {
   if (step === 2) return (
     <Screen>{cameFromSite() ? <Gap h={20} /> : back}<Gap h={18} /><T look="title">What do you suspect?</T><Gap h={8} /><T soft>{s.lens === 'dreams' ? 'Is there something you think stirs up your dreams?' : 'Is there something you think costs you sleep?'} We’ll put it first and tell you when the nights back you up, or don’t.</T><Gap h={26} />
       <Table picked={s.suspect} start={9} only={(k) => k !== 'mind'} onPick={(suspect) => { actions.patch({ suspect }); setTimeout(() => setStep(3), 280); }} /><Gap h={12} />
+      {s.suspect && cameFromSite() ? <><Button label={`Go on with ${inline(s.suspect)}`} onPress={() => setStep(3)} /><Gap h={12} /></> : null}
       <Button quiet label="I have no idea yet" onPress={() => { actions.patch({ suspect: undefined }); setStep(3); }} />
     </Screen>
   );
@@ -111,7 +112,7 @@ export default function Welcome() {
       <On place="bed">
         {/* The pillow is as wide as the night is long. */}
         <Sheet height={150} pillow={Math.round(Math.min(width * 0.85, (mins / 60) * (width / 19)))} />
-        <Column style={{ paddingHorizontal: 22, paddingTop: 18, paddingBottom: Math.max(inset.bottom, 28), gap: 18 }}><T aria-live="polite" style={{ fontSize: 18 }}>{long} in bed. That’s your pillow.</T><Button label={s.draft ? 'Go back to my dream' : 'Start'} onPress={finish} /></Column>
+        <Column style={{ paddingHorizontal: 22, paddingTop: 18, paddingBottom: Math.max(inset.bottom, 28), gap: 18 }}><T aria-live="polite" style={{ fontSize: 18 }}>{long} in bed. That’s your pillow.</T><Button label="Start" onPress={finish} /></Column>
       </On>
     </Page>
   );
