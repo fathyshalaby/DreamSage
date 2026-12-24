@@ -6,8 +6,8 @@ import type { DreamProps } from './types';
 const DreamCatch = (props: DreamProps) => {
   'widget';
   return (
-    <Box modifiers={[openURL('dreamsage://dream/new'), fillMaxSize(), background('#F0B3AE'), cornerRadius(24), paddingAll(16)]}>
-      <Text color="#14233B" style={{ fontSize: 18, fontFamily: 'serif' }}>{props.prompt ?? 'What did you dream?'}</Text>
+    <Box modifiers={[openURL('nightcrumb://dream/new'), fillMaxSize(), background('#35160B'), cornerRadius(24), paddingAll(16)]}>
+      <Text color="#FFD24A" style={{ fontSize: 18, fontWeight: '900' }}>{props.prompt ?? 'What did you dream?'}</Text>
     </Box>
   );
 };

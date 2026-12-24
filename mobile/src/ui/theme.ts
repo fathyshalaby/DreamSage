@@ -1,9 +1,21 @@
-/** The sky at dusk: a pink band (the Belt of Venus) sitting on the Earth's own shadow. */
-export const C = {
-  ink: '#14233B', shade: '#22364F', slate: '#3C5673', haze: '#A9BBD0',
-  sky: '#CFDDEB', belt: '#F0B3AE', mist: '#F6E4E3', lamp: '#F5BE5B', paper: '#F3F6FB',
+import { createContext, useContext } from 'react';
+import { useWindowDimensions } from 'react-native';
+import { INK } from './art';
+
+/** Breakfast china, burnt toast, butter, milk and jam. */
+export const C = { plate: INK.P, crust: INK.K, toast: INK.T, butter: INK.B, milk: INK.M, jam: INK.J, berry: '#FF8FA3' };
+export const F = { loud: 'BowlbyOne_400Regular', text: 'AtkinsonHyperlegibleNext_400Regular', bold: 'AtkinsonHyperlegibleNext_700Bold', light: 'AtkinsonHyperlegibleNext_300Light' };
+
+/** There are two places in the app: the table, where the day happens, and the bed, where the night does. */
+export const SURFACES = {
+  table: { bg: C.plate, ink: C.crust, soft: '#624437', field: C.milk, line: C.crust, main: C.crust, onMain: C.milk, loud: C.jam },
+  butter: { bg: C.butter, ink: C.crust, soft: '#5B3A1C', field: C.milk, line: C.crust, main: C.crust, onMain: C.milk, loud: C.crust },
+  /** Something on the table that needs an answer. */
+  napkin: { bg: C.milk, ink: C.crust, soft: '#624437', field: C.plate, line: C.crust, main: C.crust, onMain: C.milk, loud: C.jam },
+  bed: { bg: C.crust, ink: C.milk, soft: '#DCC5B8', field: '#4F2616', line: '#A07A67', main: C.butter, onMain: C.crust, loud: C.butter },
 };
-export const F = {
-  day: 'SchibstedGrotesk_400Regular', dayMid: 'SchibstedGrotesk_500Medium', dayBold: 'SchibstedGrotesk_700Bold', dayHeavy: 'SchibstedGrotesk_800ExtraBold',
-  night: 'AveriaSerifLibre_400Regular', nightLight: 'AveriaSerifLibre_300Light', nightBold: 'AveriaSerifLibre_700Bold',
-};
+export type Place = keyof typeof SURFACES;
+export const PlaceContext = createContext<Place>('table');
+export const usePlace = () => SURFACES[useContext(PlaceContext)];
+/** Room for a menu at the side and two columns. */
+export const useWide = () => useWindowDimensions().width >= 900;

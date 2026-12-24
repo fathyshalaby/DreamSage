@@ -1,39 +1,40 @@
-import { useMemo, useState } from 'react';
-import { router } from 'expo-router';
-import { Button, Chip, Close, Field, Gap, Screen, T, Wrap } from '../../ui/kit';
-import { C, F } from '../../ui/theme';
-import { actions } from '../../lib/store';
-import { addDays, dayKeyOf } from '../../lib/time';
-import { findSymbols, SYMBOLS } from '../../lib/dreams';
-import type { Feeling } from '../../lib/types';
+import { useState } from 'react';
+import { KeyboardAvoidingView, Platform, View } from 'react-native';
+import { router, useLocalSearchParams } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Button, Chip, Close, Column, Field, goBack, On, T, TextButton, Wrap } from '../../ui/kit';
+import { F } from '../../ui/theme';
+import { actions, getState } from '../../lib/store';
+import { addDays, nightOf, weekday } from '../../lib/time';
+import { findSymbols } from '../../lib/dreams';
 
-const FEELINGS: [Feeling, string][] = [['calm', 'Calm'], ['happy', 'Happy'], ['strange', 'Strange'], ['sad', 'Sad'], ['anxious', 'Anxious'], ['scared', 'Scared']];
+const ok = (k?: string) => (k && /^\d{4}-\d\d-\d\d$/.test(k) ? k : undefined);
 
-export default function NewDream() {
-  const [text, setText] = useState(''); const [picked, setPicked] = useState<string[]>([]); const [all, setAll] = useState(false);
-  const [feeling, setFeeling] = useState<Feeling>(); const [nightmare, setNightmare] = useState(false); const [lucid, setLucid] = useState(false);
-  const found = useMemo(() => findSymbols(text), [text]);
-  const on = new Set([...picked, ...found]);
-  const can = text.trim().length > 0 || picked.length > 0;
-  const list = all ? SYMBOLS : SYMBOLS.filter((s, i) => i < 9 || on.has(s.id));
+/** A blank page. Saved with every letter, because people fall asleep halfway. Everything else can wait until the next page. */
+export default function Write() {
+  const p = useLocalSearchParams<{ night?: string; then?: string; id?: string; back?: string }>(); const inset = useSafeAreaInsets();
+  const [old] = useState(() => getState().dreams.find((d) => d.id === p.id));
+  const [draft] = useState(() => (old ? undefined : getState().draft)); const last = nightOf(new Date());
+  const [text, setText] = useState(old?.text ?? draft?.text ?? ''); const [night, setNight] = useState(old?.nightKey ?? (draft?.text ? draft.nightKey : ok(p.night) ?? last)); const [pick, setPick] = useState(false);
+  const keep = (t: string, k = night) => { setText(t); if (!old) actions.patch({ draft: t.trim() ? { text: t, nightKey: k } : undefined }); };
+  const day = night === last ? 'Last night' : `The night of ${weekday(night)}`;
+  const next = () => {
+    if (old) { actions.updateDream(old.id, { text: text.trim(), nightKey: night, symbols: findSymbols(text) }); return p.back ? router.replace(`/dream/about?id=${old.id}${p.then ? `&then=${p.then}` : ''}`) : goBack(); }
+    const id = actions.saveDream({ nightKey: night, text: text.trim() }); router.replace(`/dream/about?id=${id}${p.then ? `&then=${p.then}` : ''}`);
+  };
   return (
-    <Screen bg={C.belt} footer={<Button tone="ink" disabled={!can} label={can ? 'Keep this dream' : 'Write or tap something'} onPress={() => {
-      const id = actions.saveDream({ nightKey: addDays(dayKeyOf(new Date()), -1), text: text.trim(), feeling, nightmare, lucid, symbols: picked });
-      router.replace(`/dream/${id}`);
-    }} />}>
-      <Close color={C.ink} /><Gap h={8} />
-      <T look="dream" color={C.ink} role="heading" style={{ fontSize: 32, lineHeight: 40 }}>What did you dream?</T><Gap h={14} />
-      <Field dark multiline autoFocus value={text} onChangeText={setText} aria-label="Your dream" textAlignVertical="top"
-        placeholder="Fragments are fine. Tap the microphone on your keyboard to say it instead." style={{ minHeight: 170, fontFamily: F.night, fontSize: 20, lineHeight: 29 }} />
-      <Gap h={26} /><T look="head" color={C.ink}>Was any of this in it?</T><Gap h={12} />
-      <Wrap>
-        {list.map((s) => <Chip key={s.id} dark label={s.label} on={on.has(s.id)} onPress={() => setPicked((p) => (p.includes(s.id) ? p.filter((x) => x !== s.id) : [...p, s.id]))} />)}
-        {all ? null : <Chip dark label="Show more" onPress={() => setAll(true)} />}
-      </Wrap>
-      <Gap h={28} /><T look="head" color={C.ink}>How did it leave you feeling?</T><Gap h={12} />
-      <Wrap>{FEELINGS.map(([id, l]) => <Chip key={id} dark label={l} on={feeling === id} onPress={() => setFeeling(id)} />)}</Wrap>
-      <Gap h={28} />
-      <Wrap><Chip dark label="It was a nightmare" on={nightmare} onPress={() => setNightmare(!nightmare)} /><Chip dark label="I knew I was dreaming" on={lucid} onPress={() => setLucid(!lucid)} /></Wrap>
-    </Screen>
+    <On place="bed" style={{ flex: 1 }}>
+      <StatusBar style="light" />
+      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
+        <Column max={680} style={{ flex: 1, paddingTop: inset.top + 18, paddingHorizontal: 22, paddingBottom: Math.max(inset.bottom, 18) }}>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><Close label={p.back ? 'Close' : old ? 'Cancel' : text.trim() ? 'Save for later' : 'Close'} /><TextButton label={day} name={`${day}. Change night`} onPress={() => setPick(!pick)} /></View>
+          {pick ? <Wrap style={{ marginVertical: 12 }}>{[0, 1, 2, 3, 4, 5, 6].map((i) => addDays(last, -i)).map((k, i) => <Chip key={k} radio label={i ? weekday(k) : 'Last night'} on={k === night} onPress={() => { setNight(k); setPick(false); keep(text, k); }} />)}</Wrap> : null}
+          <Field multiline autoFocus value={text} onChangeText={(t) => keep(t)} aria-label="Your dream" textAlignVertical="top" placeholder="What did you dream? One word is enough to start with."
+            style={{ flex: 1, minHeight: 120, backgroundColor: 'transparent', borderColor: 'transparent', paddingHorizontal: 0, fontFamily: F.light, fontSize: 30, lineHeight: 42 }} />
+          <View style={{ paddingTop: 12, gap: 14 }}><T soft>{old ? '' : text.trim() ? 'Saved as you type.' : 'You can also speak: tap the microphone on your keyboard.'}</T><Button disabled={!text.trim()} label={p.back ? 'Next' : old ? 'Save changes' : text.trim() ? 'Next' : 'Write something first'} onPress={next} /></View>
+        </Column>
+      </KeyboardAvoidingView>
+    </On>
   );
 }

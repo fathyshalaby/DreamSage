@@ -1,5 +1,4 @@
-import type { DayEvent, Dream, Night } from './types';
-import { KINDS } from './kinds';
+import type { DayEvent, DayKind, Dream, Night } from './types';
 
 /**
  * Symbols are prompts for reflection, not a dictionary of meanings. There is no good evidence that a symbol
@@ -37,19 +36,23 @@ export function findSymbols(text: string): string[] {
 }
 export const symbol = (id: string) => SYMBOLS.find((s) => s.id === id);
 
-/** What the day held, then questions. The day comes first because dreams tend to echo waking life. */
-export function readDream(d: Dream, day: DayEvent[], night: Night | undefined, all: Dream[]) {
+/** Questions, never meanings. */
+export function readDream(d: Dream, all: Dream[]) {
   const recurring = d.symbols
     .map((id) => ({ id, times: all.filter((x) => x.symbols.includes(id)).length }))
     .filter((x) => x.times > 1)
     .sort((a, b) => b.times - a.times);
-  const questions = d.symbols.slice(0, 3).map((id) => symbol(id)!.ask);
-  const heavy = d.feeling === 'scared' || d.feeling === 'anxious' || d.nightmare;
+  const questions = d.symbols.slice(0, 3).map((id) => symbol(id)?.ask).filter((q): q is string => !!q);
   if (!questions.length) questions.push('Which moment stayed with you after you woke up, and when did you last feel that way awake?');
-  if (heavy) questions.push('If you could change how it ended, what would happen instead?');
-  const echoes = day.filter((e) => e.note || ['stress', 'fastfood', 'latemeal', 'alcohol', 'sweet', 'dairy'].includes(e.kind))
-    .map((e) => (e.note ? `${KINDS[e.kind].label}: ${e.note}` : KINDS[e.kind].past));
-  return { recurring, questions, echoes: [...new Set(echoes)], quality: night?.quality };
+  if (d.feeling === 'scared' || d.feeling === 'anxious' || d.nightmare) questions.push('If you could change how it ended, what would happen instead?');
+  return { recurring, questions };
+}
+
+/** Which parts of their days people keep finding in their dreams. Counted by the dreamer, not guessed. */
+export function whatGetsIn(dreams: Dream[], events: DayEvent[]) {
+  const by = new Map(events.map((e) => [e.id, e])); const n = new Map<DayKind, number>();
+  for (const d of dreams) for (const k of new Set((d.crumbs ?? []).map((id) => by.get(id)?.kind))) if (k) n.set(k, (n.get(k) ?? 0) + 1);
+  return [...n].map(([kind, times]) => ({ kind, times })).sort((a, b) => b.times - a.times);
 }
 
 /** Nightmares that keep coming back deserve a person, not an app. */

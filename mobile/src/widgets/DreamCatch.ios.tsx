@@ -5,7 +5,7 @@ import type { DreamProps } from './types';
 
 const DreamCatch = (props: DreamProps, env: WidgetEnvironment) => {
   'widget';
-  const root = [containerBackground('#F0B3AE', 'widget'), widgetURL('dreamsage://dream/new')];
+  const root = [containerBackground('#35160B', 'widget'), widgetURL('nightcrumb://dream/new')];
   if (env.widgetFamily === 'accessoryCircular') {
     return <VStack modifiers={root}><Image systemName="pencil.and.scribble" size={22} /></VStack>;
   }
@@ -19,8 +19,8 @@ const DreamCatch = (props: DreamProps, env: WidgetEnvironment) => {
   }
   return (
     <VStack alignment="leading" spacing={8} modifiers={root}>
-      <Image systemName="pencil.and.scribble" size={24} color="#14233B" />
-      <Text modifiers={[font({ size: 18, weight: 'medium', design: 'serif' }), foregroundStyle('#14233B')]}>{props.prompt ?? 'What did you dream?'}</Text>
+      <Image systemName="pencil.and.scribble" size={24} color="#FFD24A" />
+      <Text modifiers={[font({ size: 18, weight: 'black', design: 'rounded' }), foregroundStyle('#FFD24A')]}>{props.prompt ?? 'What did you dream?'}</Text>
     </VStack>
   );
 };

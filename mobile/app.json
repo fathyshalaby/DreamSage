@@ -1,25 +1,25 @@
 {
   "expo": {
-    "name": "DreamSage",
-    "slug": "dreamsage",
-    "scheme": "dreamsage",
+    "name": "Nightcrumb",
+    "slug": "nightcrumb",
+    "scheme": "nightcrumb",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "dark",
-    "backgroundColor": "#22364F",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#C6DDF4",
     "ios": {
       "supportsTablet": false,
-      "bundleIdentifier": "com.dreamsage.app",
+      "bundleIdentifier": "com.nightcrumb.app",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false
       }
     },
     "android": {
-      "package": "com.dreamsage.app",
+      "package": "com.nightcrumb.app",
       "adaptiveIcon": {
         "foregroundImage": "./assets/android-icon-foreground.png",
-        "backgroundColor": "#F0B3AE"
+        "backgroundColor": "#35160B"
       },
       "permissions": [
         "android.permission.health.READ_SLEEP",
@@ -30,7 +30,10 @@
     "web": {
       "bundler": "metro",
       "output": "single",
-      "favicon": "./assets/favicon.png"
+      "favicon": "./assets/favicon.png",
+      "name": "Nightcrumb",
+      "lang": "en",
+      "themeColor": "#C6DDF4"
     },
     "plugins": [
       [
@@ -46,14 +49,14 @@
         "expo-splash-screen",
         {
           "image": "./assets/splash-icon.png",
-          "backgroundColor": "#22364F",
+          "backgroundColor": "#C6DDF4",
           "imageWidth": 160
         }
       ],
       [
         "expo-notifications",
         {
-          "color": "#F0B3AE"
+          "color": "#35160B"
         }
       ],
       [
@@ -67,7 +70,7 @@
       [
         "@kingstinct/react-native-healthkit",
         {
-          "NSHealthShareUsageDescription": "DreamSage reads your sleep, workouts, caffeine, sugar and drinks to compare your days with your nights. It stays on this phone.",
+          "NSHealthShareUsageDescription": "Nightcrumb reads your sleep, workouts, caffeine, sugar and drinks to compare your days with your nights. It stays on this phone.",
           "NSHealthUpdateUsageDescription": false,
           "background": false
         }
@@ -80,7 +83,7 @@
           "widgets": [
             {
               "name": "QuickLog",
-              "displayName": "Quick log",
+              "displayName": "Table",
               "description": "Log coffee, sweets, fast food or a drink with one tap.",
               "ios": {
                 "supportedFamilies": [
@@ -99,8 +102,8 @@
             },
             {
               "name": "DreamCatch",
-              "displayName": "Catch a dream",
-              "description": "Opens a blank page before the dream fades.",
+              "displayName": "Dream",
+              "description": "Opens a blank page before it fades.",
               "ios": {
                 "supportedFamilies": [
                   "systemSmall",
@@ -118,23 +121,23 @@
               }
             },
             {
-              "name": "CoffeeShadow",
-              "displayName": "Coffee shadow",
-              "description": "Shows how long your last coffee may still affect sleep.",
+              "name": "CoffeeCrumbs",
+              "displayName": "Coffee crumbs",
+              "description": "Shows how long your last coffee may stay with you.",
               "ios": {
                 "supportedFamilies": [
                   "systemSmall",
                   "accessoryRectangular",
                   "accessoryInline"
                 ],
-                "initialLayout": "./src/widgets/CoffeeShadow.ios.tsx"
+                "initialLayout": "./src/widgets/CoffeeCrumbs.ios.tsx"
               },
               "android": {
                 "targetCellWidth": 2,
                 "targetCellHeight": 2,
                 "minWidth": 110,
                 "minHeight": 110,
-                "initialLayout": "./src/widgets/CoffeeShadow.android.tsx"
+                "initialLayout": "./src/widgets/CoffeeCrumbs.android.tsx"
               }
             }
           ]

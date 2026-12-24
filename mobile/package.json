@@ -1,10 +1,10 @@
 {
-  "name": "dreamsage",
+  "name": "nightcrumb",
   "version": "1.0.0",
   "main": "expo-router/entry",
   "dependencies": {
-    "@expo-google-fonts/averia-serif-libre": "^0.4.1",
-    "@expo-google-fonts/schibsted-grotesk": "^0.4.2",
+    "@expo-google-fonts/atkinson-hyperlegible-next": "^0.4.1",
+    "@expo-google-fonts/bowlby-one": "^0.4.1",
     "@expo/ui": "~58.2.1",
     "@kingstinct/react-native-healthkit": "^16.2.0",
     "@react-native-async-storage/async-storage": "2.2.0",
@@ -52,7 +52,9 @@
     "web": "expo start --web",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "web:parts": "npx --yes esbuild@0.25.12 ../web/parts.ts --bundle --minify-whitespace --format=iife --global-name=DS --outfile=../web/assets/parts.js",
+    "web:parts": "npx --yes esbuild@0.25.12 ../web/parts.ts --bundle --minify-whitespace --format=iife --global-name=NC --outfile=../web/assets/parts.js",
+    "web:app": "node scripts/web-app.mjs",
+    "art": "node scripts/art.mjs",
     "lint": "expo lint"
   },
   "private": true

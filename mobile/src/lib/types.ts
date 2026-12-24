@@ -1,8 +1,11 @@
 export type Lens = 'sharp' | 'dreams';
 
-export type DayKind =
+export type BuiltinKind =
   | 'coffee' | 'alcohol' | 'sweet' | 'fastfood' | 'latemeal' | 'dairy'
-  | 'workout' | 'nap' | 'stress' | 'screens' | 'calm';
+  | 'workout' | 'nap' | 'stress' | 'screens' | 'calm' | 'mind';
+/** People add their own suspects. The name they typed is part of the kind, so nothing has to be looked up. */
+export type OwnKind = `own:${string}`;
+export type DayKind = BuiltinKind | OwnKind;
 
 export type Source = 'app' | 'widget' | 'health' | 'example';
 
@@ -27,20 +30,33 @@ export interface Night {
 export interface Dream {
   id: string; nightKey: string; text: string; feeling?: Feeling;
   nightmare: boolean; lucid: boolean; symbols: string[]; createdAt: string; source: Source;
+  /** Things from the day before that the dreamer recognised in the dream. Event ids. */
+  crumbs?: string[];
+  /** What they wrote when the app asked them something. */
+  answers?: { q: string; a: string }[];
 }
 
-export interface Experiment { id: string; kind: DayKind; startKey: string; plan: { key: string; avoid: boolean }[] }
+export interface Experiment { id: string; exposure: string; startKey: string; plan: { key: string; avoid: boolean }[] }
+export interface TestResult { id: string; label: string; endedKey: string; have: number; skip: number; diff: number; p: number; outcome: string; ready: boolean }
 
 export interface State {
   onboarded: boolean;
   lens: Lens;
   bedtime: string; // HH:MM, usual bedtime
+  waketime: string; // HH:MM, when the morning reminder comes
+  /** What they already suspect. Shown first wherever suspects are listed. */
+  suspect?: DayKind;
+  /** Suspects they added themselves, newest last. */
+  own: OwnKind[];
   events: DayEvent[];
   nights: Night[];
   dreams: Dream[];
+  /** A dream being written. Saved on every keystroke, because people fall asleep halfway. */
+  draft?: { text: string; nightKey: string };
   /** Days the user confirmed as fully logged, so "no coffee" means none, not "forgot". */
   closedDays: string[];
   experiment?: Experiment;
+  results: TestResult[];
   reminders: boolean;
   healthConnected: boolean;
   usingExample: boolean;

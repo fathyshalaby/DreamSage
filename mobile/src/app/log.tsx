@@ -1,27 +1,48 @@
 import { useState } from 'react';
+import { View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
-import { Button, Chip, Close, Field, Gap, goBack, Screen, T, TimeField, Wrap } from '../ui/kit';
-import { KIND_ORDER, KINDS } from '../lib/kinds';
-import { actions } from '../lib/store';
-import { atTime, clock, dayKeyOf } from '../lib/time';
+import { Button, Chip, Close, Field, Gap, goBack, Screen, T, TextButton, TimeField, Wrap } from '../ui/kit';
+import { Table } from '../ui/Table';
+import { inline, isKind, labelOf } from '../lib/kinds';
+import { actions, getState } from '../lib/store';
+import { atTime, clock, dayKeyOf, PARTS, shortDay } from '../lib/time';
 import type { DayKind } from '../lib/types';
-import { C } from '../ui/theme';
 
+/** Adds something at another time or on another day, or changes something that is already there. */
 export default function Log() {
-  const p = useLocalSearchParams<{ kind?: string }>();
-  const [kind, setKind] = useState<DayKind | undefined>(p.kind && p.kind in KINDS ? (p.kind as DayKind) : undefined);
-  const [time, setTime] = useState(clock(new Date())); const [note, setNote] = useState('');
+  const p = useLocalSearchParams<{ kind?: string; day?: string; id?: string }>();
+  const [old] = useState(() => getState().events.find((e) => e.id === p.id)); const today = dayKeyOf(new Date());
+  const day = old ? dayKeyOf(old.at) : p.day && /^\d{4}-\d\d-\d\d$/.test(p.day) && p.day < today ? p.day : today; const past = day !== today;
+  const [kind, setKind] = useState<DayKind | undefined>(old?.kind ?? (isKind(p.kind) ? p.kind : undefined));
+  const [swap, setSwap] = useState(false);
+  const [time, setTime] = useState(old ? clock(old.at) : past ? '19:30' : clock(new Date())); const [exact, setExact] = useState(!past || !!old);
+  const [note, setNote] = useState(old?.note ?? '');
+  const mind = kind === 'mind'; const choose = !kind || swap;
+  if (p.id && !old) return <Screen><Close label="Back" /><Gap /><T>This isn’t on the table any more.</T></Screen>;
+  const save = () => {
+    const at = atTime(day, time);
+    if (old) actions.updateEvent(old.id, { kind: kind!, at: at.toISOString(), note: note.trim() || undefined }); else actions.log(kind!, at, note);
+    goBack();
+  };
   return (
-    <Screen footer={<Button label={kind ? `Log ${KINDS[kind].label.toLowerCase()}` : 'Choose one first'} disabled={!kind} onPress={() => {
-      const at = atTime(dayKeyOf(new Date()), time);
-      actions.log(kind!, at, note); router.canGoBack() ? goBack() : router.replace('/');
-    }} />}>
-      <Close /><Gap h={10} />
-      <T look="title">What did you have or do?</T><Gap />
-      <Wrap>{KIND_ORDER.map((k) => <Chip key={k} kind={k} label={KINDS[k].label} on={kind === k} onPress={() => setKind(k)} />)}</Wrap>
-      <Gap h={30} /><TimeField label="When" value={time} onChange={setTime} />
-      <Gap h={22} /><T color={C.sky}>Anything worth remembering?</T><Gap h={8} />
-      <Field value={note} onChangeText={setNote} placeholder="Two slices, on the sofa" maxLength={140} aria-label="Note" />
+    <Screen footer={choose ? undefined : <Button label={old ? 'Save changes' : `Add ${inline(kind)}`} disabled={mind && !note.trim()} onPress={save} />}>
+      <Close label={old ? 'Cancel' : 'Close'} /><Gap h={6} />
+      <T look="title">{choose ? 'What was it?' : mind ? 'What’s on your mind?' : labelOf(kind)}</T>
+      {past ? <T soft style={{ marginTop: 4 }}>{shortDay(day)}</T> : null}
+      <Gap h={22} />
+      {choose ? <Table picked={kind} start={99} onPick={(k) => { setKind(k); setSwap(false); }} /> : (
+        <View>
+          {mind ? <><T soft>Whatever you’re still turning over tends to show up in dreams. You can link it to one in the morning.</T><Gap h={14} /></> : null}
+          <Field autoFocus={mind && !old} multiline={mind} value={note} onChangeText={setNote} maxLength={140} aria-label={mind ? 'What’s on your mind' : 'A note'} placeholder={mind ? 'The call I keep putting off' : 'A note, if it matters'} style={mind ? { minHeight: 96, textAlignVertical: 'top' } : undefined} />
+          <Gap h={26} />
+          {exact ? <TimeField label="When" value={time} onChange={setTime} /> : (<>
+            <T look="strong">When, roughly?</T><Gap h={10} />
+            <Wrap>{PARTS.map(([l, t]) => <Chip key={l} radio label={l} on={time === t} onPress={() => setTime(t)} />)}</Wrap><TextButton label="Set the exact time" onPress={() => setExact(true)} />
+          </>)}
+          <Gap h={14} /><TextButton label="It was something else" onPress={() => setSwap(true)} />
+          {old ? <TextButton label="Take it off the table" onPress={() => { actions.removeEvent(old.id); router.canGoBack() ? router.back() : router.replace('/'); }} /> : null}
+        </View>
+      )}
     </Screen>
   );
 }

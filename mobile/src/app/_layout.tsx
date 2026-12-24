@@ -1,17 +1,13 @@
 import { useEffect, useState } from 'react';
 import { AppState, Platform, View } from 'react-native';
 import { Stack } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
 import { useFonts } from 'expo-font';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { AveriaSerifLibre_300Light } from '@expo-google-fonts/averia-serif-libre/300Light';
-import { AveriaSerifLibre_400Regular } from '@expo-google-fonts/averia-serif-libre/400Regular';
-import { AveriaSerifLibre_700Bold } from '@expo-google-fonts/averia-serif-libre/700Bold';
-import { SchibstedGrotesk_400Regular } from '@expo-google-fonts/schibsted-grotesk/400Regular';
-import { SchibstedGrotesk_500Medium } from '@expo-google-fonts/schibsted-grotesk/500Medium';
-import { SchibstedGrotesk_700Bold } from '@expo-google-fonts/schibsted-grotesk/700Bold';
-import { SchibstedGrotesk_800ExtraBold } from '@expo-google-fonts/schibsted-grotesk/800ExtraBold';
+import { AtkinsonHyperlegibleNext_300Light } from '@expo-google-fonts/atkinson-hyperlegible-next/300Light';
+import { AtkinsonHyperlegibleNext_400Regular } from '@expo-google-fonts/atkinson-hyperlegible-next/400Regular';
+import { AtkinsonHyperlegibleNext_700Bold } from '@expo-google-fonts/atkinson-hyperlegible-next/700Bold';
+import { BowlbyOne_400Regular } from '@expo-google-fonts/bowlby-one/400Regular';
 import { hydrate, subscribe, useStore } from '../lib/store';
 import { listenForReplies } from '../lib/reminders';
 import { syncWidgets } from '../widgets/sync';
@@ -20,10 +16,7 @@ import { C } from '../ui/theme';
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
 export default function Layout() {
-  const [fonts, fontError] = useFonts({
-    AveriaSerifLibre_300Light, AveriaSerifLibre_400Regular, AveriaSerifLibre_700Bold,
-    SchibstedGrotesk_400Regular, SchibstedGrotesk_500Medium, SchibstedGrotesk_700Bold, SchibstedGrotesk_800ExtraBold,
-  });
+  const [fonts, fontError] = useFonts({ AtkinsonHyperlegibleNext_300Light, AtkinsonHyperlegibleNext_400Regular, AtkinsonHyperlegibleNext_700Bold, BowlbyOne_400Regular });
   const [loaded, setLoaded] = useState(false);
   const { onboarded } = useStore();
   useEffect(() => { hydrate().then(() => setLoaded(true)); }, []);
@@ -39,26 +32,19 @@ export default function Layout() {
     const app = AppState.addEventListener('change', (s) => { if (s === 'active') syncWidgets(); });
     return () => { off(); replies(); app.remove(); clearTimeout(timer); };
   }, [ready]);
-  if (!ready) return <View style={{ flex: 1, backgroundColor: C.shade }} />;
+  if (!ready) return <View style={{ flex: 1, backgroundColor: C.plate }} />;
   return (
     <SafeAreaProvider>
-      <StatusBar style="light" />
-      <View style={{ flex: 1, backgroundColor: C.ink, alignItems: 'center' }}>
-        <View style={{ flex: 1, width: '100%', maxWidth: 480, backgroundColor: C.shade }}>
-          <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: C.shade } }}>
-            <Stack.Protected guard={onboarded}>
-              <Stack.Screen name="(tabs)" />
-              <Stack.Screen name="checkin" options={{ presentation: 'modal' }} />
-              <Stack.Screen name="log" options={{ presentation: 'modal' }} />
-              <Stack.Screen name="dream/new" options={{ presentation: 'modal' }} />
-              <Stack.Screen name="dream/[id]" />
-              <Stack.Screen name="share" options={{ presentation: 'modal' }} />
-              <Stack.Screen name="widgets" />
-            </Stack.Protected>
-            <Stack.Protected guard={!onboarded}><Stack.Screen name="welcome" /></Stack.Protected>
-          </Stack>
-        </View>
-      </View>
+      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: C.plate } }}>
+        <Stack.Protected guard={onboarded}>
+          <Stack.Screen name="(tabs)" />
+          <Stack.Screen name="checkin" /><Stack.Screen name="log" options={{ presentation: 'modal' }} />
+          <Stack.Screen name="days" /><Stack.Screen name="day/[key]" /><Stack.Screen name="test" />
+          <Stack.Screen name="dream/new" /><Stack.Screen name="dream/about" /><Stack.Screen name="dream/[id]" />
+          <Stack.Screen name="share" options={{ presentation: 'modal' }} /><Stack.Screen name="widgets" />
+        </Stack.Protected>
+        <Stack.Protected guard={!onboarded}><Stack.Screen name="welcome" /></Stack.Protected>
+      </Stack>
     </SafeAreaProvider>
   );
 }

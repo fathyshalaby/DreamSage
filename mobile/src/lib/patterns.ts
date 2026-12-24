@@ -1,5 +1,6 @@
-import type { DayEvent, DayKind, Experiment, Lens, Night, State } from './types';
+import type { DayEvent, DayKind, Experiment, Lens, Night, State, TestResult } from './types';
 import { addDays, dayKeyOf, hoursInto } from './time';
+import { isOwn, labelOf } from './kinds';
 
 export type Outcome = 'quality' | 'sharp' | 'nightmare' | 'headache' | 'hours';
 
@@ -12,13 +13,19 @@ export const EXPOSURES: Exposure[] = [
   { id: 'sweet-evening', kind: 'sweet', label: 'sweets in the evening', test: (e) => hoursInto(dayKeyOf(e.at), e.at) >= 14 },
   { id: 'fastfood', kind: 'fastfood', label: 'fast food', test: () => true },
   { id: 'latemeal', kind: 'latemeal', label: 'a late meal', test: () => true },
-  { id: 'dairy-evening', kind: 'dairy', label: 'dairy in the evening', test: (e) => hoursInto(dayKeyOf(e.at), e.at) >= 14 },
+  { id: 'dairy-evening', kind: 'dairy', label: 'cheese or milk in the evening', test: (e) => hoursInto(dayKeyOf(e.at), e.at) >= 14 },
   { id: 'workout', kind: 'workout', label: 'a workout', test: () => true },
   { id: 'nap', kind: 'nap', label: 'a nap', test: () => true },
   { id: 'stress', kind: 'stress', label: 'a stressful day', test: () => true },
-  { id: 'screens', kind: 'screens', label: 'screens in bed', test: () => true },
-  { id: 'calm', kind: 'calm', label: 'winding down', test: () => true },
+  { id: 'screens', kind: 'screens', label: 'your phone in bed', test: () => true },
+  { id: 'calm', kind: 'calm', label: 'a wind-down', test: () => true },
 ];
+/** The comparison that belongs to a kind. Things on your mind are for dreams, not for statistics. */
+export const exposureFor = (kind: DayKind): Exposure | undefined =>
+  (isOwn(kind) ? { id: kind, kind, label: labelOf(kind), test: () => true } : EXPOSURES.find((x) => x.kind === kind));
+export const exposureById = (id: string) => (id.startsWith('own:') ? exposureFor(id as DayKind) : EXPOSURES.find((x) => x.id === id));
+/** Nobody can schedule stress, and an app shouldn't ask anyone to drink. */
+export const canTest = (kind: DayKind) => !['stress', 'alcohol', 'mind'].includes(kind);
 
 export type Level = 'gathering' | 'none' | 'maybe' | 'lead';
 
@@ -26,6 +33,8 @@ export interface Pattern {
   id: string; exposure: Exposure; outcome: Outcome;
   withMean: number; withoutMean: number; diff: number;
   nWith: number; nWithout: number; p: number; q: number;
+  /** The nights themselves, so they can be drawn one by one. */
+  a: number[]; b: number[];
   level: Level;
   /** true when the exposure goes with a better night */
   helps: boolean;
@@ -36,7 +45,7 @@ export const MIN_NIGHTS = 8;
 /** Nothing is called a possible pattern before four weeks of nights, however strong it looks. */
 export const MIN_TOTAL = 28;
 
-const mean = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / xs.length;
+export const mean = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / xs.length;
 
 function rng(seed: number) {
   return () => {
@@ -76,7 +85,7 @@ export function adjust(ps: number[]): number[] {
   return out;
 }
 
-const valueOf = (n: Night, o: Outcome): number | undefined => {
+export const valueOf = (n: Night, o: Outcome): number | undefined => {
   switch (o) {
     case 'quality': return n.quality;
     case 'sharp': return n.sharp;
@@ -101,7 +110,8 @@ export function findPatterns(s: Pick<State, 'events' | 'nights' | 'closedDays'>,
   const nights = s.nights.filter((n) => byDay.has(n.key) || closed.has(n.key));
 
   const raw: Omit<Pattern, 'q' | 'level'>[] = [];
-  for (const exposure of EXPOSURES) {
+  const own = [...new Set(s.events.map((e) => e.kind).filter(isOwn))].map((k) => exposureFor(k)!);
+  for (const exposure of [...EXPOSURES, ...own]) {
     for (const outcome of outcomes) {
       const a: number[] = []; const b: number[] = [];
       for (const n of nights) {
@@ -115,7 +125,7 @@ export function findPatterns(s: Pick<State, 'events' | 'nights' | 'closedDays'>,
       const withMean = mean(a); const withoutMean = b.length ? mean(b) : NaN;
       const diff = withMean - withoutMean;
       raw.push({
-        id: `${exposure.id}.${outcome}`, exposure, outcome, withMean, withoutMean, diff,
+        a, b, id: `${exposure.id}.${outcome}`, exposure, outcome, withMean, withoutMean, diff,
         nWith: a.length, nWithout: b.length,
         p: enough ? permutationP(a, b) : 1,
         helps: HIGHER_IS_BETTER[outcome] ? diff > 0 : diff < 0,
@@ -139,41 +149,38 @@ const rank = (l: Level) => ({ lead: 0, maybe: 1, none: 2, gathering: 3 })[l];
  * Two weeks would miss most real effects of this size.
  */
 export const TEST_PAIRS = 14;
-export function planExperiment(kind: DayKind, startKey: string, random: () => number = Math.random): Experiment {
+export function planExperiment(exposure: string, startKey: string, random: () => number = Math.random): Experiment {
   const plan: Experiment['plan'] = [];
   for (let i = 0; i < TEST_PAIRS; i++) {
     const first = random() < 0.5;
     plan.push({ key: addDays(startKey, i * 2), avoid: first }, { key: addDays(startKey, i * 2 + 1), avoid: !first });
   }
-  return { id: `${kind}-${startKey}`, kind, startKey, plan };
+  return { id: `${exposure}-${startKey}`, exposure, startKey, plan };
 }
 
-const pct = (x: number) => `${Math.round(x * 100)}%`;
-export function describe(p: Pattern): { headline: string; detail: string } {
-  const x = p.exposure.label;
-  const cap = x[0].toUpperCase() + x.slice(1);
-  const nights = `${p.nWith} nights with, ${p.nWithout} without.`;
-  if (p.level === 'gathering') {
-    const need = Math.max(0, MIN_NIGHTS - p.nWith); const needB = Math.max(0, MIN_NIGHTS - p.nWithout);
-    const parts = [need && `${need} more with`, needB && `${needB} more without`].filter(Boolean).join(' and ');
-    return { headline: cap, detail: `Needs ${parts} before we compare.` };
-  }
-  const rate = p.outcome === 'nightmare' || p.outcome === 'headache';
-  const noun = { nightmare: 'nightmares', headache: 'morning headaches', quality: 'sleep quality', sharp: 'morning sharpness', hours: 'hours asleep' }[p.outcome];
-  if (p.level === 'none') return { headline: `${cap} and ${noun}: no clear link`, detail: nights };
-  const headline = rate
-    ? `${cap} goes with ${p.diff > 0 ? 'more' : 'fewer'} ${noun}`
-    : `${cap} goes with ${p.diff > 0 ? 'better' : 'worse'} ${noun}`;
-  const nums = rate
-    ? `${pct(p.withMean)} of nights with it, ${pct(p.withoutMean)} without.`
-    : `${p.withMean.toFixed(1)} out of 5 with it, ${p.withoutMean.toFixed(1)} without.`;
-  return { headline, detail: `${nums} ${nights}` };
+export const capital = (x: string) => x[0].toUpperCase() + x.slice(1);
+export const NOUN: Record<Outcome, string> = { nightmare: 'nightmares', headache: 'morning headaches', quality: 'sleep', sharp: 'mornings', hours: 'nights' };
+const WORSE: Record<Outcome, [string, string]> = { nightmare: ['more', 'fewer'], headache: ['more', 'fewer'], quality: ['better', 'worse'], sharp: ['sharper', 'foggier'], hours: ['longer', 'shorter'] };
+const SHORT: Record<string, [string, boolean, string, string]> = {
+  'coffee-late': ['late coffee', false, 'After 2 pm', 'None after 2 pm'], 'sweet-evening': ['evening sweets', true, 'In the evening', 'None that evening'], 'dairy-evening': ['evening cheese or milk', false, 'In the evening', 'None that evening'],
+  latemeal: ['late meals', true, 'With one', 'Without'], workout: ['workouts', true, 'With one', 'Without'], nap: ['naps', true, 'With one', 'Without'], stress: ['stressful days', true, 'After one', 'After a calm day'], screens: ['your phone in bed', false, 'With it', 'Without'], calm: ['a wind-down', false, 'With one', 'Without'],
+};
+/** What stands above the two columns of nights. */
+export const sidesOf = (x: Exposure): [string, string] => { const s = SHORT[x.id]; return s ? [s[2], s[3]] : ['With', 'Without']; };
+/** A comparison in one sentence, said as strongly as the nights allow and no stronger. */
+export function says(p: Pattern): string {
+  const [name, many] = SHORT[p.exposure.id] ?? [p.exposure.label, false]; const noun = NOUN[p.outcome]; const how = `${WORSE[p.outcome][p.diff > 0 ? 0 : 1]} ${noun}`;
+  if (p.level === 'gathering') return `Too early to say about ${name}.`;
+  if (p.level === 'none') return `${capital(name)} ${many ? 'make' : 'makes'} no difference you can see.`;
+  if (p.level === 'maybe') return `${capital(name)} might go with ${how}.`;
+  return `${capital(name)} ${many ? 'go' : 'goes'} with ${how}.`;
 }
 
 /** Compares nights by what the plan asked for, using only nights where the plan was followed. */
 export function experimentResult(x: Experiment, s: Pick<State, 'events' | 'nights' | 'closedDays'>, outcome: Outcome) {
   const kinds = new Map<string, boolean>();
-  for (const e of s.events) if (e.kind === x.kind) kinds.set(dayKeyOf(e.at), true);
+  const ex = exposureById(x.exposure);
+  for (const e of s.events) if (e.kind === ex?.kind && ex.test(e)) kinds.set(dayKeyOf(e.at), true);
   const logged = new Set([...s.closedDays, ...s.events.map((e) => dayKeyOf(e.at))]);
   const have: number[] = []; const skip: number[] = [];
   for (const d of x.plan) {
@@ -183,4 +190,19 @@ export function experimentResult(x: Experiment, s: Pick<State, 'events' | 'night
   }
   const ready = have.length >= MIN_NIGHTS && skip.length >= MIN_NIGHTS;
   return { have: have.length, skip: skip.length, ready, diff: ready ? mean(have) - mean(skip) : 0, p: ready ? permutationP(have, skip) : 1 };
+}
+
+/** Nights that can take part in a comparison: a morning answer and a day that was logged. */
+export function usableNights(s: Pick<State, 'events' | 'nights' | 'closedDays'>) {
+  const logged = new Set([...s.closedDays, ...s.events.map((e) => dayKeyOf(e.at))]);
+  return s.nights.filter((n) => (n.quality !== undefined || n.sharp !== undefined || n.nightmare !== undefined) && logged.has(n.key)).length;
+}
+
+/** What a finished test says, in a sentence. */
+export function verdict(r: Pick<TestResult, 'ready' | 'p' | 'diff' | 'outcome' | 'have' | 'skip'>): string {
+  if (!r.ready) return `Too few nights followed the plan to say anything: ${r.have} with and ${r.skip} without. You need ${MIN_NIGHTS} of each.`;
+  if (r.p >= 0.05) return 'No clear difference. It may still matter a little, but probably not enough to worry about.';
+  const o = r.outcome as Outcome;
+  if (o === 'nightmare' || o === 'headache') return `It made a difference. You had ${NOUN[o]} on about ${Math.max(1, Math.round(Math.abs(r.diff) * 10))} ${r.diff > 0 ? 'more' : 'fewer'} nights in ten with it.`;
+  return `It made a difference. Your ${NOUN[o]} came out ${Math.abs(r.diff).toFixed(1)} slices ${r.diff > 0 ? 'better' : 'worse'} out of five with it.`;
 }

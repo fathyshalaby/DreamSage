@@ -18,14 +18,14 @@ const QuickLog = (props: QuickLogProps, env: WidgetEnvironment) => {
     <Button key={i.kind} target={i.kind} modifiers={[buttonStyle('plain')]}
       onPress={() => ({ ...props, queue: [...queue, { kind: i.kind, at: Date.now() }] })}>
       <VStack spacing={4} modifiers={[frame({ minWidth: 56, minHeight: 48 })]}>
-        <Image systemName={i.icon} size={22} color="#F5BE5B" />
-        <Text modifiers={[font({ size: 11, weight: 'medium' }), foregroundStyle('#E9EEF6')]}>{i.label}</Text>
+        <Image systemName={i.icon} size={22} color="#35160B" />
+        <Text modifiers={[font({ size: 11, weight: 'medium' }), foregroundStyle('#35160B')]}>{i.label}</Text>
       </VStack>
     </Button>
   );
   const status = total === 0 ? 'Tap what you had' : `${total} logged today`;
   return (
-    <VStack spacing={6} modifiers={[containerBackground('#22364F', 'widget')]}>
+    <VStack spacing={6} modifiers={[containerBackground('#C6DDF4', 'widget')]}>
       {env.widgetFamily === 'systemSmall' ? (
         <VStack spacing={4}>
           <HStack>{cell(items[0])}<Spacer />{cell(items[1])}</HStack>
@@ -34,7 +34,7 @@ const QuickLog = (props: QuickLogProps, env: WidgetEnvironment) => {
       ) : (
         <HStack>{cell(items[0])}<Spacer />{cell(items[1])}<Spacer />{cell(items[2])}<Spacer />{cell(items[3])}</HStack>
       )}
-      <Text modifiers={[font({ size: 12 }), foregroundStyle('#F0B3AE')]}>{status}</Text>
+      <Text modifiers={[font({ size: 12 }), foregroundStyle('#35160B')]}>{status}</Text>
     </VStack>
   );
 };

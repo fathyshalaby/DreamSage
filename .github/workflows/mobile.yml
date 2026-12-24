@@ -51,11 +51,11 @@ jobs:
           done
           tail -40 ../gradle-help.log; exit 1
       - run: cd android && ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a --no-daemon --console=plain
-      - run: cp android/app/build/outputs/apk/release/app-release.apk DreamSage.apk
+      - run: cp android/app/build/outputs/apk/release/app-release.apk Nightcrumb.apk
       - uses: actions/upload-artifact@v4
         with:
           name: android-apk
-          path: mobile/DreamSage.apk
+          path: mobile/Nightcrumb.apk
 
   # Compiles the iPhone app and its widgets for the simulator. No Apple account or signing needed.
   # Starts at once: Macs are scarce on GitHub and the queue can be long.
@@ -72,23 +72,23 @@ jobs:
       - name: Build
         run: |
           set -o pipefail
-          xcodebuild -workspace ios/DreamSage.xcworkspace -scheme DreamSage -configuration Release \
+          xcodebuild -workspace ios/Nightcrumb.xcworkspace -scheme Nightcrumb -configuration Release \
             -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build \
             CODE_SIGNING_ALLOWED=NO ARCHS=arm64 ONLY_ACTIVE_ARCH=NO | tee build.log | grep -E "error:|warning: unre|BUILD|\*\*" || (grep -n "error:" build.log | head -40; tail -40 build.log; exit 1)
       - name: Run it on a simulator
         run: |
           UDID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print([x['udid'] for k in sorted(d) if 'iOS' in k for x in d[k] if x['name'].startswith('iPhone')][-1])")
           xcrun simctl boot "$UDID"; xcrun simctl bootstatus "$UDID"
-          APP=build/Build/Products/Release-iphonesimulator/DreamSage.app
+          APP=build/Build/Products/Release-iphonesimulator/Nightcrumb.app
           ls "$APP/PlugIns"
           xcrun simctl install "$UDID" "$APP"
-          xcrun simctl launch "$UDID" com.dreamsage.app; sleep 20
+          xcrun simctl launch "$UDID" com.nightcrumb.app; sleep 20
           xcrun simctl io "$UDID" screenshot launch.png
-          xcrun simctl spawn "$UDID" launchctl list | grep com.dreamsage.app
-          ditto -c -k --keepParent "$APP" DreamSage-simulator.zip
+          xcrun simctl spawn "$UDID" launchctl list | grep com.nightcrumb.app
+          ditto -c -k --keepParent "$APP" Nightcrumb-simulator.zip
       - uses: actions/upload-artifact@v4
         with:
           name: ios-simulator
           path: |
             mobile/launch.png
-            mobile/DreamSage-simulator.zip
+            mobile/Nightcrumb-simulator.zip

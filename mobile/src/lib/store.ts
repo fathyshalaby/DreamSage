@@ -1,14 +1,16 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useSyncExternalStore } from 'react';
-import type { DayEvent, DayKind, Dream, Night, Source, State } from './types';
-import { dayKeyOf, newId } from './time';
+import type { DayEvent, DayKind, Dream, Night, Source, State, TestResult } from './types';
+import { dayKeyOf, newId, nightOf } from './time';
 import { exampleState } from './example';
 import { findSymbols } from './dreams';
+import { APP } from './brand';
+import { isKind, makeOwn } from './kinds';
 import { planExperiment } from './patterns';
 
-const KEY = 'dreamsage.v1';
+const KEY = 'nightcrumb.v1';
 export const EMPTY: State = {
-  onboarded: false, lens: 'sharp', bedtime: '23:00', events: [], nights: [], dreams: [], closedDays: [],
+  onboarded: false, lens: 'sharp', bedtime: '23:00', waketime: '07:30', own: [], events: [], nights: [], dreams: [], closedDays: [], results: [],
   reminders: false, healthConnected: false, usingExample: false,
 };
 let state: State = EMPTY;
@@ -21,6 +23,10 @@ function set(patch: Partial<State>) {
   const snapshot = JSON.stringify(state);
   writing = writing.then(() => AsyncStorage.setItem(KEY, snapshot)).catch((e) => console.warn('Could not save', e));
 }
+const HANDOVER = 'nightcrumb.handover';
+let arrived = false;
+/** True when the landing page has already explained the idea and asked what they came for. */
+export const cameFromSite = () => arrived;
 export const getState = () => state;
 export const subscribe = (f: () => void) => { subs.add(f); return () => { subs.delete(f); }; };
 export const useStore = () => useSyncExternalStore(subscribe, getState, getState);
@@ -28,6 +34,14 @@ export async function hydrate() {
   try {
     const raw = await AsyncStorage.getItem(KEY);
     if (raw) state = { ...EMPTY, ...JSON.parse(raw) };
+    // Only on the web: what someone wrote or tapped on the landing page, left in the same browser.
+    const hand = await AsyncStorage.getItem(HANDOVER);
+    if (hand) {
+      await AsyncStorage.removeItem(HANDOVER); const h = JSON.parse(hand) as { lens?: unknown; suspect?: unknown; text?: unknown };
+      if (!state.onboarded && (h.lens === 'sharp' || h.lens === 'dreams')) { state = { ...state, lens: h.lens }; arrived = true; }
+      if (!state.onboarded && isKind(h.suspect)) state = { ...state, suspect: h.suspect };
+      if (typeof h.text === 'string' && h.text.trim()) set({ draft: { text: h.text.slice(0, 5000), nightKey: nightOf(new Date()) } });
+    }
   } catch (e) { console.warn('Could not read saved data', e); }
   subs.forEach((f) => f());
 }
@@ -42,19 +56,33 @@ export const actions = {
   logOnce(id: string, kind: DayKind, at: Date, source: Source) {
     if (!state.events.some((e) => e.id === id)) set({ events: [...state.events, { id, kind, at: at.toISOString(), source }] });
   },
+  updateEvent(id: string, patch: Partial<Pick<DayEvent, 'kind' | 'at' | 'note'>>) { set({ events: state.events.map((e) => (e.id === id ? { ...e, ...patch } : e)) }); },
   removeEvent(id: string) { set({ events: state.events.filter((e) => e.id !== id) }); },
   saveNight(key: string, patch: Partial<Night>, source: Source = 'app') {
     const old = state.nights.find((n) => n.key === key);
     const next: Night = { ...(old ?? { key, source }), ...patch };
     set({ nights: [...state.nights.filter((n) => n.key !== key), next].sort((a, b) => a.key.localeCompare(b.key)) });
   },
-  closeDay(key: string) { if (!state.closedDays.includes(key)) set({ closedDays: [...state.closedDays, key] }); },
-  saveDream(d: Omit<Dream, 'id' | 'createdAt' | 'source'>): string {
+  setClosed(key: string, on: boolean) { const rest = state.closedDays.filter((k) => k !== key); set({ closedDays: on ? [...rest, key] : rest }); },
+  /** Adds something of their own to the table and returns its kind. The same name in other capitals is the same thing. */
+  addOwn(name: string): DayKind | undefined {
+    const k = makeOwn(name); if (!k) return undefined;
+    const same = state.own.find((x) => x.toLowerCase() === k.toLowerCase()); if (same) return same;
+    set({ own: [...state.own, k] }); return k;
+  },
+  /** Takes it off the table. Days that already have it keep it. */
+  removeOwn(kind: DayKind) { set({ own: state.own.filter((k) => k !== kind), suspect: state.suspect === kind ? undefined : state.suspect }); },
+  saveDream(d: Pick<Dream, 'nightKey' | 'text'> & Partial<Dream>): string {
     const id = newId();
-    set({ dreams: [...state.dreams, { ...d, id, symbols: [...new Set([...d.symbols, ...findSymbols(d.text)])], createdAt: new Date().toISOString(), source: 'app' }] });
-    const night = state.nights.find((n) => n.key === d.nightKey);
-    actions.saveNight(d.nightKey, { recalled: true, nightmare: d.nightmare || !!night?.nightmare });
+    set({ dreams: [...state.dreams, { nightmare: false, lucid: false, ...d, id, symbols: d.symbols ?? findSymbols(d.text), createdAt: new Date().toISOString(), source: 'app' }], draft: undefined });
+    actions.saveNight(d.nightKey, { recalled: true, ...(d.nightmare ? { nightmare: true } : {}) });
     return id;
+  },
+  updateDream(id: string, patch: Partial<Omit<Dream, 'id' | 'source' | 'createdAt'>>) {
+    const old = state.dreams.find((d) => d.id === id); if (!old) return;
+    const next = { ...old, ...patch };
+    set({ dreams: state.dreams.map((d) => (d.id === id ? next : d)) });
+    if (patch.nightmare !== undefined || patch.nightKey) actions.saveNight(next.nightKey, { recalled: true, nightmare: state.dreams.some((d) => d.nightKey === next.nightKey && d.nightmare) });
   },
   removeDream(id: string) { set({ dreams: state.dreams.filter((d) => d.id !== id) }); },
   /** Adds records from Apple Health or Health Connect. Never overwrites something the user typed. */
@@ -69,22 +97,23 @@ export const actions = {
     set({ events: [...state.events, ...fresh], nights: [...byKey.values()].sort((a, b) => a.key.localeCompare(b.key)) });
     return fresh.length + nights.length;
   },
-  startExperiment(kind: DayKind) { set({ experiment: planExperiment(kind, dayKeyOf(new Date())) }); },
-  stopExperiment() { set({ experiment: undefined }); },
-  loadExample() { set({ ...exampleState(), usingExample: true, onboarded: true, experiment: undefined }); },
+  startExperiment(exposure: string, startKey = dayKeyOf(new Date())) { set({ experiment: planExperiment(exposure, startKey) }); },
+  /** Ends the test and keeps what it found. */
+  finishExperiment(r: TestResult) { set({ experiment: undefined, results: [r, ...state.results.filter((x) => x.id !== r.id)] }); },
+  loadExample() { set({ ...EMPTY, ...exampleState(), usingExample: true, onboarded: true }); },
   /** Removes example records only. */
   clearExample() {
-    set({
-      events: state.events.filter((e) => e.source !== 'example'), nights: state.nights.filter((n) => n.source !== 'example'),
-      dreams: state.dreams.filter((d) => d.source !== 'example'), closedDays: [], usingExample: false, experiment: undefined,
-    });
+    const events = state.events.filter((e) => e.source !== 'example'); const mine = new Set(events.map((e) => dayKeyOf(e.at)));
+    set({ events, nights: state.nights.filter((n) => n.source !== 'example'), dreams: state.dreams.filter((d) => d.source !== 'example'),
+      closedDays: state.closedDays.filter((k) => mine.has(k)), usingExample: false, experiment: undefined,
+      onboarded: [...events, ...state.nights, ...state.dreams].some((x) => x.source !== 'example') });
   },
-  /** Accepts a DreamSage backup file. Throws, and changes nothing, if it isn't one. */
+  /** Accepts a backup file, also one from before the app was renamed. Throws, and changes nothing, if it isn't one. */
   restore(json: string) {
     const d = JSON.parse(json);
-    if (d?.app !== 'dreamsage' || !Array.isArray(d.data?.events) || !Array.isArray(d.data?.nights) || !Array.isArray(d.data?.dreams)) throw new Error('This isn’t a DreamSage backup.');
-    set({ ...EMPTY, ...d.data, onboarded: true });
+    if (!['nightcrumb', 'dreamsage'].includes(d?.app) || !Array.isArray(d.data?.events) || !Array.isArray(d.data?.nights) || !Array.isArray(d.data?.dreams)) throw new Error(`This isn’t a ${APP} backup.`);
+    set({ ...EMPTY, ...d.data, experiment: d.data.experiment?.exposure ? d.data.experiment : undefined, onboarded: true });
   },
-  backup: () => JSON.stringify({ app: 'dreamsage', version: 1, data: state }, null, 2),
+  backup: () => JSON.stringify({ app: 'nightcrumb', version: 1, data: state }, null, 2),
   async deleteEverything() { set({ ...EMPTY }); await writing; await AsyncStorage.removeItem(KEY); },
 };
