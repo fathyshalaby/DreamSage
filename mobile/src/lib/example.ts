@@ -54,6 +54,16 @@ export function exampleState(now = new Date()): Pick<State, 'events' | 'nights' 
       dreams.push({ id: `xd${i}`, nightKey: key, text, feeling, nightmare, lucid: false, symbols: findSymbols(text), crumbs: connect({ text, nightKey: key, feeling, nightmare }, events).filter((l) => l.why === 'same').map((l) => l.event.id), createdAt: atTime(addDays(key, 1), '07:10').toISOString(), source: 'example' });
     }
   }
+  // The newest dream shows what an AI would write. Made up like everything else here.
+  const last = dreams[dreams.length - 1]; const its = events.filter((e) => dayKeyOf(e.at) === last?.nightKey);
+  const train = its.find((e) => e.note === 'Missed my train by a minute'); const sister = its.find((e) => e.note === 'Call my sister back');
+  if (train && sister && last.text.includes('nobody minded') && last.text.includes('a friend from school')) last.reading = {
+    thread: 'During the day one minute mattered a lot. In the dream nobody looks at the clock, and that’s fine with everyone.', question: 'When were you last on your way somewhere without having to arrive?', care: false,
+    links: [
+      { event: train.id, words: 'nobody minded', why: 'may be the other side of it: this time nothing depended on being there.' },
+      { event: sister.id, words: 'a friend from school', why: 'is also someone from long ago you could have called. The call may have come along as another person.' },
+    ],
+  };
   for (const [kind, t] of [['coffee', '08:20'], ['workout', '12:30'], ['coffee', '15:45'], ['fastfood', '20:10'], ['sweet', '21:30']] as const) if (atTime(today, t).getTime() <= until) add(today, kind, t);
   return { events, nights, dreams, closedDays };
 }

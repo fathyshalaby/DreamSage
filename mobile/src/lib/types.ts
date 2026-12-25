@@ -34,7 +34,10 @@ export interface Dream {
   crumbs?: string[];
   /** What they wrote when the app asked them something. */
   answers?: { q: string; a: string }[];
+  /** What an AI wrote about it, if the dreamer sent it one. Goes when the dream's words change. */
+  reading?: Reading;
 }
+export interface Reading { thread: string; question: string; care: boolean; links: { event: string; words: string; why: string }[] }
 
 export interface Experiment { id: string; exposure: string; startKey: string; plan: { key: string; avoid: boolean }[] }
 export interface TestResult { id: string; label: string; endedKey: string; have: number; skip: number; diff: number; p: number; outcome: string; ready: boolean }

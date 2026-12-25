@@ -88,6 +88,8 @@ export const actions = {
   updateDream(id: string, patch: Partial<Omit<Dream, 'id' | 'source' | 'createdAt'>>) {
     const old = state.dreams.find((d) => d.id === id); if (!old) return;
     const next = { ...old, ...patch };
+    // It was about these words and this week. With others it would no longer be true.
+    if ((patch.text !== undefined && patch.text !== old.text) || (patch.nightKey && patch.nightKey !== old.nightKey)) next.reading = undefined;
     if (patch.text !== undefined && !patch.crumbs) { const before = clear(old); next.crumbs = [...new Set([...(old.crumbs ?? []), ...clear(next).filter((x) => !before.includes(x))])]; }
     set({ dreams: state.dreams.map((d) => (d.id === id ? next : d)) });
     if (patch.nightmare !== undefined || patch.nightKey) actions.saveNight(next.nightKey, { recalled: true, nightmare: state.dreams.some((d) => d.nightKey === next.nightKey && d.nightmare) });
@@ -117,6 +119,7 @@ export const actions = {
       onboarded: [...events, ...state.nights, ...state.dreams].some((x) => x.source !== 'example') });
   },
   /** Accepts a backup file, also one from before the app was renamed. Throws, and changes nothing, if it isn't one. */
+  removeReadings() { set({ dreams: state.dreams.map((d) => (d.reading && d.source !== 'example' ? { ...d, reading: undefined } : d)) }); },
   restore(json: string) {
     const d = JSON.parse(json);
     if (!['nightcrumb', 'dreamsage'].includes(d?.app) || !Array.isArray(d.data?.events) || !Array.isArray(d.data?.nights) || !Array.isArray(d.data?.dreams)) throw new Error(`This isn’t a ${APP} backup.`);

@@ -12,6 +12,13 @@ group('store', () => {
     actions.updateDream(id, { nightmare: true }); expect(getState().nights[0].nightmare).toBe(true);
     actions.updateDream(id, { nightmare: false }); expect(getState().nights[0].nightmare).toBe(false);
   });
+  it('drops what the AI wrote when the words of the dream change, and only then', () => {
+    const id = actions.saveDream({ nightKey: '2026-03-01', text: 'I fell' }); const reading = { thread: '', question: 'q', care: false, links: [] };
+    actions.updateDream(id, { reading }); actions.updateDream(id, { feeling: 'sad', text: 'I fell' }); expect(getState().dreams[0].reading).toEqual(reading);
+    actions.updateDream(id, { text: 'I flew' }); expect(getState().dreams[0].reading).toBeUndefined();
+    actions.updateDream(id, { reading }); actions.updateDream(id, { nightKey: '2026-02-20' }); expect(getState().dreams[0].reading).toBeUndefined();
+    actions.updateDream(id, { reading }); actions.removeReadings(); expect(getState().dreams[0].reading).toBeUndefined(); expect(getState().dreams).toHaveLength(1);
+  });
   it('drops the draft once the dream is kept', () => {
     actions.patch({ draft: { text: 'I f', nightKey: '2026-03-01' } }); actions.saveDream({ nightKey: '2026-03-01', text: 'I fell' });
     expect(getState().draft).toBeUndefined();

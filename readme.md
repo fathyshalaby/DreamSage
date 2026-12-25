@@ -35,6 +35,19 @@ NODE_PATH=$(npm root -g) node web/src/share.mjs         # link previews. Needs P
 python3 video/sound.py film.wav && node video/render.js 1920 1080 web/assets/film-wide.mp4 film.wav
 ```
 
+### The AI that reads a dream
+
+It is off until someone asks for it, one dream at a time (`mobile/src/app/dream/closer.tsx` shows everything that would go out). `web/api/closer.js` passes the dream to Claude and saves nothing. It stays closed until the host has all of these:
+
+- `ANTHROPIC_API_KEY`, from a workspace with a monthly spend limit
+- `DATABASE_URL`, with `web/setup.sql` run once. It holds a count of dreams per day, nothing else
+- the privacy notice names who is responsible
+- `AI_OPEN` set to `yes`. `AI_READS_PER_DAY` sets the daily limit for everyone together, 100 if left out
+
+What it's told is in `web/api/_closer.js`. Test the door with `cd web && npm test`, which needs no key.
+
+### Signups
+
 Signups stay closed until the host has `DATABASE_URL` (run `web/setup.sql` once), the privacy notice names who is responsible, and `SIGNUPS_OPEN` is `yes`.
 
 ## Put it on your iPhone with TestFlight
@@ -55,10 +68,11 @@ It asks you to sign in to Apple and sets up the certificates. When Apple has pro
 - It uses a permutation test, adjusted for the number of comparisons made.
 - A pattern only says two things happen together. The four-week test, on nights chosen at random in advance, is how you find out whether one causes the other.
 - You can say or type your whole day and your dream. The app sorts the day into things, and looks for words and subjects that are in both the day and the dream. This is word matching on the device, in English and German, with no AI service. It can miss things and be wrong, so everything it finds can be taken out.
+- If you ask, an AI looks at one dream and finds links that share no word. It has to quote the dream for each one, and links with a quote that isn't there are thrown away. It asks a question and never says what a symbol means.
 - Speech becomes text on the phone where the phone can do that. Otherwise, and in browsers, the maker's speech service may hear it, and the app asks first. The sound is never kept.
 - A day with nothing logged counts as a "no" only if you marked the day complete.
 
-Everything is stored on the phone, or in the browser. There is no account, and no server holds what people enter. The app is for reflection and habits; it is not a medical device.
+Everything is stored on the phone, or in the browser. There is no account, and no server of ours holds what people enter. The app is for reflection and habits; it is not a medical device.
 
 ---
 

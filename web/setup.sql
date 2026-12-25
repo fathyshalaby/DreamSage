@@ -12,3 +12,5 @@ create table if not exists visits (
   day date not null default current_date, page text not null check (page in ('sharp', 'dreams')), source text not null default '',
   seen integer not null default 0, primary key (day, page, source)
 );
+-- How many dreams the AI read per day, for the daily limit. Counts only.
+create table if not exists reads (day date primary key default current_date, n integer not null default 0);

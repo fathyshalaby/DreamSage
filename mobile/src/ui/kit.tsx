@@ -46,7 +46,7 @@ export function Screen({ children, place = 'table', footer, max }: { children: R
     <On place={place} style={{ flex: 1 }}>
       <StatusBar style={place === 'bed' ? 'light' : 'dark'} />
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingTop: i.top + 18, paddingHorizontal: 22, paddingBottom: 44 }}><Column max={max}>{children}</Column></ScrollView>
-      {footer ? <Column max={max} style={{ paddingHorizontal: 22, paddingTop: 12, paddingBottom: Math.max(i.bottom, 18) }}>{footer}</Column> : null}
+      {footer ? <View style={{ paddingHorizontal: 22, paddingTop: 12, paddingBottom: Math.max(i.bottom, 18) }}><Column max={max}>{footer}</Column></View> : null}
     </On>
   );
 }

@@ -107,7 +107,7 @@ export default function Welcome() {
         <T look="title">When is your night?</T><Gap h={8} /><T soft>Roughly is fine.</T><Gap h={28} />
         <View style={{ gap: 26 }}><TimeField big label="Bed" value={s.bedtime} onChange={(bedtime) => actions.patch({ bedtime })} /><TimeField big label="Up" value={s.waketime} onChange={(waketime) => actions.patch({ waketime })} /></View>
         <View style={{ flex: 1, minHeight: 30 }} />
-        <T look="small" soft style={{ fontSize: 16, lineHeight: 23 }}>There’s no account, and what you enter stays on this device. If turning your voice into text needs outside help, we ask you first. This is for curiosity and habits. It isn’t a medical device and doesn’t diagnose anything.</T>
+        <T look="small" soft style={{ fontSize: 16, lineHeight: 23 }}>There’s no account, and what you enter stays on this device. If turning your voice into text needs outside help, or you want an AI to read a dream, we ask you first. This is for curiosity and habits. It isn’t a medical device and doesn’t diagnose anything.</T>
       </Column>
       <On place="bed">
         {/* The pillow is as wide as the night is long. */}

@@ -2,5 +2,9 @@
   "name": "nightcrumb-web",
   "private": true,
   "type": "module",
-  "dependencies": { "@neondatabase/serverless": "^1.0.0" }
+  "scripts": { "test": "node --test src/closer.test.mjs" },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
+    "@neondatabase/serverless": "^1.0.0"
+  }
 }

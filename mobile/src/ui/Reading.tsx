@@ -1,11 +1,11 @@
-import { View } from 'react-native';
+import { Linking, View } from 'react-native';
 import type { DayEvent, Dream, Night } from '../lib/types';
 import { because, held, known, marked, type Link } from '../lib/connect';
 import { labelOf, needsWords, SHARP, SLEPT } from '../lib/kinds';
 import { MIN_TOTAL, usableNights } from '../lib/patterns';
 import { useStore } from '../lib/store';
 import { clock, dayKeyOf, nightOf, weekday } from '../lib/time';
-import { Slice, T, TextButton, Thing } from './kit';
+import { Button, Gap, Napkin, Slice, T, TextButton, Thing } from './kit';
 import { C } from './theme';
 import type { TextStyle } from 'react-native';
 
@@ -44,3 +44,12 @@ export function HowSlept({ night, day }: { night?: Night; day: DayEvent[] }) {
     </View>
   );
 }
+
+/** Where to find a person to talk to. */
+export const Helpline = () => (
+  <Napkin style={{ marginTop: 22 }}>
+    <T look="strong">If any of this is close to how you feel awake, please talk to someone today.</T><Gap h={8} />
+    <T>Trained people will listen, day or night. In an emergency, call your local emergency number.</T><Gap h={14} />
+    <Button label="Find a helpline near you" onPress={() => Linking.openURL('https://findahelpline.com')} />
+  </Napkin>
+);

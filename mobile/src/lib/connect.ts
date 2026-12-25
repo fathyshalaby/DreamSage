@@ -6,8 +6,8 @@ import { findPatterns, says, type Pattern } from './patterns';
 
 export interface Link {
   event: DayEvent;
-  /** same: the same word is in both. near: both are about the same subject. mood: a hard day and a hard dream. */
-  why: 'same' | 'near' | 'mood';
+  /** same: the same word is in both. near: both are about the same subject. mood: a hard day and a hard dream. read: an AI saw it. */
+  why: 'same' | 'near' | 'mood' | 'read';
   /** 0 is the day right before the night. */
   ago: number;
   /** Where in the dream it shows. */
@@ -43,7 +43,7 @@ export function connect(d: Pick<Dream, 'text' | 'nightKey' | 'feeling' | 'nightm
     if (near.length) { const id = subjectsOf(near[0].root).find((x) => topics.has(x))!; links.push({ event, ago, why: 'near', at: at(near.filter((w) => subjectsOf(w.root).includes(id))), about: subject(id)!.label }); continue; }
     if (ago === 0 && event.kind === 'stress' && (d.nightmare || HARD.includes(d.feeling ?? ''))) links.push({ event, ago, why: 'mood', at: [] });
   }
-  const rank = { same: 0, near: 1, mood: 2 };
+  const rank = { same: 0, near: 1, mood: 2, read: 3 };
   links.sort((a, b) => rank[a.why] - rank[b.why] || a.ago - b.ago || b.at.length - a.at.length);
   // One coffee is enough: the same thing on several days is told once, from the closest day.
   const seen = new Set<string>(); return links.filter((l) => { const k = `${l.event.kind}|${(l.event.note ?? '').toLowerCase()}`; if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, 5);
@@ -53,6 +53,7 @@ export function connect(d: Pick<Dream, 'text' | 'nightKey' | 'feeling' | 'nightm
 export function because(l: Link, feeling?: Dream['feeling']): string {
   const raw = [...new Set(l.at.map((x) => x.raw.toLowerCase()))].slice(0, 2).map((x) => `“${x}”`).join(' and ');
   if (l.why === 'same') return l.event.note || l.event.kind.startsWith('own:') ? `${raw} ${raw.includes(' and ') ? 'are' : 'is'} in both.` : `There’s ${raw} in the dream.`;
+  if (l.why === 'read') return l.about ?? '';
   if (l.why === 'near') return `${raw} in the dream. Both are about ${l.about}.`;
   return `A stressful day, and a dream that left you ${feeling && HARD.includes(feeling) ? feeling : 'shaken'}.`;
 }
