@@ -9,7 +9,7 @@ const QuickLog = (props: QuickLogProps) => {
   const total = props.today ?? 0;
   const cell = (kind: string, label: string) => (
     <Box modifiers={[padding(3, 3, 3, 3)]}>
-      <Box modifiers={[openURL(`nightcrumb://log?kind=${kind}`), background('#FFFFFF'), cornerRadius(14), padding(12, 10, 12, 10)]}>
+      <Box modifiers={[openURL(`dreamsage://log?kind=${kind}`), background('#FFFFFF'), cornerRadius(14), padding(12, 10, 12, 10)]}>
         <Text color="#35160B" style={{ fontSize: 13, fontWeight: '500' }}>{label}</Text>
       </Box>
     </Box>

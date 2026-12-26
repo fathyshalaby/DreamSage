@@ -27,6 +27,7 @@ export default function DreamPage() {
     <>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><Close label="Back" /><View style={{ flexDirection: 'row', gap: 22 }}><TextButton label="Edit" onPress={() => router.push(`/dream/new?id=${d.id}`)} /><TextButton label="Share" name="Share a card" onPress={() => router.push(`/share?dream=${d.id}`)} /></View></View>
       <Gap h={8} /><T soft>Night of {shortDay(d.nightKey)}{about ? `. ${about}` : ''}</T><Gap h={8} />
+      {d.title ? <><T look="title" style={{ fontSize: wide ? 40 : 30, lineHeight: wide ? 46 : 34 }}>{d.title}</T><Gap h={10} /></> : null}
       <DreamText text={d.text || d.symbols.map((x) => symbol(x)?.label).join(', ')} links={[...links, ...seen]} style={{ fontSize: wide ? 36 : 27, lineHeight: wide ? 50 : 38 }} />
       {mentionsCrisis(d.text) || d.reading?.care ? <Helpline /> : null}
       <Gap h={22} />

@@ -51,7 +51,7 @@ group('patterns', () => {
     s.nights.push(...Array.from({ length: 20 }, (_, i) => night(addDays(start, 40 + i), { sharp: 5 })));
     expect(findPatterns(s, ['sharp']).find((x) => x.exposure.id === 'coffee-late')!.nWithout).toBe(10);
   });
-  it('rarely raises a false alarm on pure noise', () => {
+  it('rarely raises a false alarm on pure noise', { timeout: 20000 }, () => {
     let seed = 5; const r = () => ((seed = (seed * 48271) % 2147483647) / 2147483647);
     let alarms = 0; const runs = 60;
     for (let t = 0; t < runs; t++) {

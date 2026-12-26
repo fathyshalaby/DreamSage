@@ -21,13 +21,13 @@ export function kit(live) {
 }
 
 const header = (k, place, other) => `<header style="${wrap}; padding-block: 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px">
-<a href="#top" aria-label="Nightcrumb" style="text-decoration: none">${wordmark(30, place === 'bed' ? C.butter : C.crust, place === 'bed' ? C.crust : C.plate)}</a>
+<a href="#top" aria-label="DreamSage" style="text-decoration: none">${wordmark(30, place === 'bed' ? C.butter : C.crust, place === 'bed' ? C.crust : C.plate)}</a>
 <a ${k.app()} style="color: inherit; font-weight: 700; font-size: 18px; padding: 10px 0; text-underline-offset: 4px">Open the app</a>
 </header>`;
 
 const film = (k, bg, ink, title) => `<section id="film" style="background: ${bg}; color: ${ink}; padding-block: clamp(64px, 9vw, 120px)"><div style="${wrap}; display: flex; flex-direction: column; gap: 36px">
 ${h2(title)}
-${k.live ? `<video class="film" data-film preload="none" playsinline controls aria-label="The Nightcrumb film. A written version follows below."></video>` : `<div data-film style="position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: ${C.plate}">
+${k.live ? `<video class="film" data-film preload="none" playsinline controls aria-label="The DreamSage film. A written version follows below."></video>` : `<div data-film style="position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: ${C.plate}">
 <div style="position: absolute; inset: 62% 0 0 0; background: ${C.crust}"></div>
 <div style="position: absolute; left: 0; right: 0; top: 86%; height: 0.5%; background: ${C.milk}"></div>
 <div style="position: absolute; right: 0; top: 66%; width: 22%; height: 20%">${pillow('100%', 100, 'height: 100%')}</div>
@@ -50,7 +50,7 @@ ${half(false, 'At night, say your day.', `Coffee at eight and again at four. Arg
 ${half(true, 'In the morning, say your dream.', `I was back at school in an ${hit('exam', true)} and my ${hit('sister', true)} was there. Then we were in a boat, eating ${hit('pizza', true)}.`)}
 </div>
 <div style="background: ${C.butter}; color: ${C.crust}"><div style="${wrap}; padding-block: clamp(44px, 5vw, 80px); display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); gap: 20px 64px; align-items: center">${h2('See what’s in both.')}
-<div style="display: flex; flex-direction: column; gap: 14px">${p('Nightcrumb sorts what you said, marks the words and subjects your day and your dream share, and puts how you slept next to them. You take out what it got wrong. Typing works too.')}${small('Made-up example. It understands English and German best.')}</div></div></div></section>`;
+<div style="display: flex; flex-direction: column; gap: 14px">${p('DreamSage sorts what you said, marks the words and subjects your day and your dream share, and puts how you slept next to them. You take out what it got wrong. Typing works too.')}${small('Made-up example. It understands English and German best.')}</div></div></div></section>`;
 })();
 
 /* ---------- For people who want to wake up well ---------- */
@@ -66,7 +66,7 @@ ${header(k, 'table')}
 <section style="${wrap}; padding-block: clamp(24px, 4vw, 56px) 0">
 <h1 style="margin: 0; ${LOUD}; font-size: clamp(50px, 11.2vw, 146px); line-height: 0.96; letter-spacing: -0.02em">Bad night? Check your plate.</h1>
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); gap: 24px 64px; align-items: center; padding-top: clamp(24px, 3vw, 40px)">
-${p('Say what you had and did today, or tap it. Say how you slept in the morning. Nightcrumb keeps the two side by side until you can see what’s costing you.')}
+${p('Say what you had and did today, or tap it. Say how you slept in the morning. DreamSage keeps the two side by side until you can see what’s costing you.')}
 <div style="display: flex; flex-direction: column; align-items: flex-start; gap: 12px">${btn('Try it in your browser', k.app('/app'))}${small('No account. What you save stays in your browser.')}</div>
 </div>
 <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0 clamp(4px, 2vw, 28px); padding-top: clamp(32px, 5vw, 64px)">
@@ -104,8 +104,8 @@ ${h2('What’s known, and what only you can find out')}
 ${[['coffee', 'Caffeine has been tested well', 'Pooled trials find it costs about 45 minutes of sleep, and that a coffee is best kept nearly nine hours from bed (<a href="https://doi.org/10.1016/j.smrv.2023.101764">Gardiner 2023</a>). A later trial found that one small dose made no clear difference even four hours before (<a href="https://doi.org/10.1093/sleep/zsae230">Gardiner 2025</a>). It depends on the dose, and on you.'], ['alcohol', 'So has alcohol', 'It cuts into REM sleep, the kind most vivid dreams come from, starting at about two drinks (<a href="https://doi.org/10.1016/j.smrv.2024.102030">Gardiner 2024</a>).'], ['workout', 'Exercise tends to help', 'People who exercise regularly rate their sleep better, across trials (<a href="https://doi.org/10.3389/fpsyt.2021.664499">Xie 2021</a>).'], ['sweet', 'Sugar, fast food and late meals are open', 'The studies are small and disagree. If you suspect one of these, your own nights are the best evidence you’ll get.']].map(([kind, t, d]) => `<div style="display: flex; flex-wrap: wrap; gap: 16px 40px; align-items: flex-start">${thing(kind, 96, { bites: 1 })}<div style="flex: 1 1 280px; display: flex; flex-direction: column; gap: 8px">${h3(t)}${p(d, 'max-width: 42em')}</div></div>`).join('\n')}
 </div>${small('Papers found through PubMed.')}
 </div></section>
-${end(k, 'Tonight counts as night one.', 'Try it in your browser', 'Nightcrumb is for habits and curiosity. It isn’t a medical device and doesn’t diagnose, treat or prevent anything. If poor sleep or headaches keep coming back, see a doctor.')}`;
-  return { body, init: k.init, title: 'Nightcrumb: find out what’s costing you sleep' };
+${end(k, 'Tonight counts as night one.', 'Try it in your browser', 'DreamSage is for habits and curiosity. It isn’t a medical device and doesn’t diagnose, treat or prevent anything. If poor sleep or headaches keep coming back, see a doctor.')}`;
+  return { body, init: k.init, title: 'DreamSage: find out what’s costing you sleep' };
 }
 
 const end = (k, title, label, text) => `<section style="background: ${C.crust}; color: ${C.milk}; overflow: hidden"><div style="${wrap}; padding-block: clamp(72px, 10vw, 140px) 56px; display: flex; flex-direction: column; align-items: flex-start; gap: 28px">${h2(title, C.butter, 'font-size: clamp(42px, 8vw, 104px); max-width: 9em')}
@@ -156,8 +156,8 @@ ${film(k, C.crust, C.milk, 'One day and its dream, in 24 seconds')}
 <div style="display: flex; flex-direction: column; gap: 16px">${h2('It stays with you.')}${p('There’s no account, and we don’t keep your dreams. They’re saved in your browser, or on your phone once you have the app. You can save a copy, or delete all of it, whenever you like.')}${p('If you talk instead of typing, your browser may use its maker’s speech service to turn that into text. The app asks you first, and never keeps the sound.')}${p('You can ask an AI to look closer at a dream. Only that dream and the days before it go out, and only after you’ve seen what’s in there and tapped send.')}</div>
 <div style="display: flex; flex-direction: column; gap: 16px">${h2('Same nightmare again?')}${p('Frequent nightmares can be treated, often without medicine, and a doctor is the right person to ask. The app will say so if you write down several. If you need to talk to someone now, <a href="https://findahelpline.com">find a helpline near you</a>.')}</div>
 </div></section>
-${end(k, 'Tonight’s will be gone by breakfast.', 'Keep it in your browser', 'Nightcrumb is for reflection. It isn’t therapy or a medical device.')}`;
-  return { body, init: k.init, title: 'Nightcrumb: see what your day left in your dream' };
+${end(k, 'Tonight’s will be gone by breakfast.', 'Keep it in your browser', 'DreamSage is for reflection. It isn’t therapy or a medical device.')}`;
+  return { body, init: k.init, title: 'DreamSage: see what your day left in your dream' };
 }
 
 /* ---------- Privacy ---------- */
@@ -168,8 +168,8 @@ export function privacy() {
 ${p('Your log and your dreams are saved in your browser, and we don’t keep a copy. If you ask the AI to read a dream, that one dream goes out, and only then. If signups are open and you leave your email, we keep that, so we can write to you once.')}
 ${h('Who is responsible')}
 <!-- CONTROLLER: name, postal address and email go here before SIGNUPS_OPEN is set to yes. -->
-${q('Nightcrumb is being prepared for launch and signups are closed, so no email addresses are being collected. The name, address and email of the person responsible will be listed here before signups open.')}
-${h('When you use Nightcrumb in your browser')}
+${q('DreamSage is being prepared for launch and signups are closed, so no email addresses are being collected. The name, address and email of the person responsible will be listed here before signups open.')}
+${h('When you use DreamSage in your browser')}
 ${q('Everything you enter is saved by your browser on your own device: what you log, how you slept, your dreams and your settings. None of it is sent to us or anyone else, with two exceptions that you choose yourself: talking instead of typing, and asking the AI to read a dream. Both are explained below. It has to be saved there for the app to work, so we don’t ask separately. You can save a copy or delete everything under “You” in the app. Clearing your browser’s data for this site deletes it too, and we can’t bring it back.')}
 ${q('If you write a dream on our dream page, it’s passed to the app inside your browser.')}
 ${h('When you talk instead of typing')}
@@ -192,5 +192,5 @@ ${h('Your rights')}
 ${q('You can ask what we hold about you, have it corrected or deleted, restrict or object to its use, or get a copy to take elsewhere. You can also complain to a data protection authority. In Austria that’s the <a href="https://www.dsb.gv.at">Datenschutzbehörde</a>.')}
 ${small('Last changed on 25 December 2026.', 'padding-top: 24px')}
 </main></div>`;
-  return { body, init: {}, title: 'Nightcrumb: privacy notice' };
+  return { body, init: {}, title: 'DreamSage: privacy notice' };
 }

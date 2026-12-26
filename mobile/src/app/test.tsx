@@ -55,7 +55,7 @@ export default function Test() {
       <Table start={99} only={(k) => canTest(k) && !!exposureFor(k)} onPick={(k) => setId(exposureFor(k)!.id)} /></Screen>
   );
   return (
-    <Screen footer={<Button label="Start the test" onPress={() => { actions.startExperiment(ex.id, start); router.canGoBack() ? router.dismissTo('/') : router.replace('/'); }} />}>
+    <Screen footer={<Button label="Start the test" onPress={() => { actions.startExperiment(ex.id, start); if (router.canGoBack()) router.dismissTo('/'); else router.replace('/'); }} />}>
       <TextButton label="Back" onPress={() => (p.x ? goBack() : setId(undefined))} /><Gap h={8} />
       <View style={{ flexDirection: 'row', gap: 16, alignItems: 'center' }}><Thing kind={ex.kind} size={84} bites={1} /><T look="title" style={{ flex: 1 }}>Test {ex.label}</T></View><Gap h={22} />
       <T>It takes 28 days. Each day the app tells you to have it or skip it: 14 of each, drawn at random in pairs, so weekends and moods even out. You log and answer in the morning as usual.</T>

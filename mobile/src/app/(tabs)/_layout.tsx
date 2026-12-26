@@ -1,8 +1,7 @@
-import { Pressable, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { Tabs } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Crumb, tap } from '../../ui/kit';
-import { Text } from 'react-native';
 import { C, F, useWide } from '../../ui/theme';
 import { Wordmark } from '../../ui/Wordmark';
 

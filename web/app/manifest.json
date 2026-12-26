@@ -1,6 +1,6 @@
 {
-  "name": "Nightcrumb",
-  "short_name": "Nightcrumb",
+  "name": "DreamSage",
+  "short_name": "DreamSage",
   "description": "Log your day in a tap, answer in the morning, and see what turns up in your night.",
   "id": "/app/",
   "start_url": "/app/",

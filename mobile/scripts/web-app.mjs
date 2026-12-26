@@ -11,5 +11,5 @@ for (const f of ['index.html', 'manifest.json']) { const p = path.join(out, f); 
 fs.rmSync(path.join(out, 'metadata.json'), { force: true });
 const files = all(out).filter((f) => !f.endsWith('sw.js') && !f.endsWith('.map') && !f.endsWith('index.html')); const hash = createHash('sha256'); files.sort().concat(path.join(out, 'index.html')).forEach((f) => hash.update(f.slice(out.length)).update(fs.readFileSync(f)));
 const sw = path.join(out, 'sw.js'); const list = files.map((f) => JSON.stringify(encodeURI(base + f.slice(out.length)))).join(',');
-fs.writeFileSync(sw, fs.readFileSync(sw, 'utf8').replaceAll('%BASE%', base).replace('%VERSION%', `nightcrumb-${hash.digest('hex').slice(0, 10)}`).replace('/*FILES*/', list));
+fs.writeFileSync(sw, fs.readFileSync(sw, 'utf8').replaceAll('%BASE%', base).replace('%VERSION%', `dreamsage-${hash.digest('hex').slice(0, 10)}`).replace('/*FILES*/', list));
 console.log(`${files.length} files, ${(files.reduce((n, f) => n + fs.statSync(f).size, 0) / 1e6).toFixed(1)} MB in ${out}`);

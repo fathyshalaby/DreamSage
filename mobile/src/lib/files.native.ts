@@ -6,7 +6,7 @@ import type { View } from 'react-native';
 import type { Card } from './card';
 
 export async function saveBackup(json: string) {
-  const f = new File(Paths.cache, `nightcrumb-backup-${new Date().toISOString().slice(0, 10)}.json`);
+  const f = new File(Paths.cache, `dreamsage-backup-${new Date().toISOString().slice(0, 10)}.json`);
   if (f.exists) f.delete(); f.create(); f.write(json);
   await Sharing.shareAsync(f.uri, { mimeType: 'application/json', UTI: 'public.json' });
   return 'Backup ready.';

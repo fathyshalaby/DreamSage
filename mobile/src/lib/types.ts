@@ -9,7 +9,7 @@ export type DayKind = BuiltinKind | OwnKind;
 
 export type Source = 'app' | 'widget' | 'health' | 'example';
 
-export interface DayEvent { id: string; kind: DayKind; at: string; note?: string; source: Source }
+export interface DayEvent { id: string; kind: DayKind; at: string; note?: string; source: Source; /** Stress from 1 (low) to 5 (high), when they logged it. */ level?: number; /** Minutes of screen time, when they logged it. */ minutes?: number }
 
 export type Feeling = 'calm' | 'happy' | 'strange' | 'sad' | 'anxious' | 'scared';
 
@@ -28,7 +28,7 @@ export interface Night {
 }
 
 export interface Dream {
-  id: string; nightKey: string; text: string; feeling?: Feeling;
+  id: string; nightKey: string; title?: string; text: string; feeling?: Feeling;
   nightmare: boolean; lucid: boolean; symbols: string[]; createdAt: string; source: Source;
   /** Things from the day before that the dreamer recognised in the dream. Event ids. */
   crumbs?: string[];

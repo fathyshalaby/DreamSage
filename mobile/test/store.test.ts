@@ -31,6 +31,23 @@ group('store', () => {
     actions.loadExample(); const id = actions.log('sweet'); actions.clearExample();
     expect(getState().events.map((e) => e.id)).toEqual([id]); expect(getState().nights).toHaveLength(0); expect(getState().onboarded).toBe(true);
   });
+  it('loads a sample week that is shorter than the sample month', () => {
+    actions.loadSampleWeek();
+    const week = getState();
+    expect(week.usingExample).toBe(true); expect(week.nights.length).toBeGreaterThan(0); expect(week.nights.length).toBeLessThanOrEqual(8);
+    expect(week.dreams.every((d) => d.title)).toBe(true);
+    actions.loadExample();
+    expect(getState().nights.length).toBeGreaterThan(week.nights.length);
+  });
+  it('keeps a dream title with the entry', () => {
+    const id = actions.saveDream({ nightKey: '2026-03-01', title: ' The locked school ', text: 'Every door was locked.' });
+    expect(getState().dreams.find((d) => d.id === id)?.title).toBe('The locked school');
+  });
+  it('stores a stress level and screen-time minutes', () => {
+    actions.log('stress', new Date('2026-03-01T15:00:00'), 'Deadline', 'app', { level: 4 });
+    actions.log('screens', new Date('2026-03-01T23:10:00'), undefined, 'app', { minutes: 45 });
+    expect(getState().events.map((e) => [e.kind, e.level, e.minutes])).toEqual([['stress', 4, undefined], ['screens', undefined, 45]]);
+  });
   it('reads its own backups and old ones, and refuses anything else without touching the data', () => {
     actions.log('coffee'); const mine = actions.backup(); const old = JSON.stringify({ app: 'dreamsage', data: { events: [], nights: [], dreams: [] } });
     expect(() => actions.restore('{"app":"other"}')).toThrow(); expect(getState().events).toHaveLength(1);

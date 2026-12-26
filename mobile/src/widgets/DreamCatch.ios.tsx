@@ -5,7 +5,7 @@ import type { DreamProps } from './types';
 
 const DreamCatch = (props: DreamProps, env: WidgetEnvironment) => {
   'widget';
-  const root = [containerBackground('#35160B', 'widget'), widgetURL('nightcrumb://dream/new')];
+  const root = [containerBackground('#35160B', 'widget'), widgetURL('dreamsage://dream/new')];
   if (env.widgetFamily === 'accessoryCircular') {
     return <VStack modifiers={root}><Image systemName="pencil.and.scribble" size={22} /></VStack>;
   }

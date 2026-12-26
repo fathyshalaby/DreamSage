@@ -16,7 +16,7 @@ const inThem = (k: DayKind) => ({ mind: 'something on your mind', did: 'somethin
 
 export default function Dreams() {
   const s = useStore(); const wide = useWide(); const [q, setQ] = useState(''); const [all, setAll] = useState(false); const find = q.trim().toLowerCase();
-  const list = [...s.dreams].filter((d) => !find || d.text.toLowerCase().includes(find) || d.symbols.some((x) => symbol(x)?.label.toLowerCase().includes(find))).sort((a, b) => b.nightKey.localeCompare(a.nightKey) || b.createdAt.localeCompare(a.createdAt));
+  const list = [...s.dreams].filter((d) => !find || d.text.toLowerCase().includes(find) || (d.title ?? '').toLowerCase().includes(find) || d.symbols.some((x) => symbol(x)?.label.toLowerCase().includes(find))).sort((a, b) => b.nightKey.localeCompare(a.nightKey) || b.createdAt.localeCompare(a.createdAt));
   const counts = new Map<string, number>(); for (const d of s.dreams) for (const x of d.symbols) counts.set(x, (counts.get(x) ?? 0) + 1);
   const top = [...counts].filter(([, n]) => n > 1).sort((a, b) => b[1] - a[1]).slice(0, 5); const inside = whatGetsIn(s.dreams, s.events).slice(0, 3);
   const follow = threads(s);
@@ -40,7 +40,8 @@ export default function Dreams() {
       {seen.map((d, i) => { const kinds = [...new Set((d.crumbs ?? []).map((id) => kindOf.get(id)))].filter((k) => !!k).slice(0, 3); return (
         <View key={d.id}>
           <Pressable role="link" onPress={() => router.push(`/dream/${d.id}`)} style={({ pressed }) => ({ paddingTop: 18, paddingBottom: 22, borderBottomWidth: 3, borderColor: C.milk, opacity: pressed ? 0.6 : 1 })}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 46 }}>{d.nightmare ? <Crumb n={1} size={13} color="#E8506B" /> : null}<T look="small" soft style={{ flex: 1, fontSize: 16 }}>{shortDay(d.nightKey)}{d.nightmare ? ', a nightmare' : ''}</T>{kinds.map((k) => <Thing key={k} kind={k} size={44} bites={2} />)}</View>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 46 }}>{d.nightmare ? <Crumb n={1} size={13} color="#E8506B" /> : null}<T look="small" soft style={{ flex: 1, fontSize: 16 }}>{shortDay(d.nightKey)}{d.nightmare ? ', a nightmare' : ''}{d.lucid ? ', lucid' : ''}</T>{kinds.map((k) => <Thing key={k} kind={k} size={44} bites={2} />)}</View>
+            {d.title ? <T look="strong" style={{ fontSize: wide ? 28 : 22, marginBottom: 6 }}>{d.title}</T> : null}
             <DreamText lines={4} style={{ fontSize: wide ? 31 : 25, lineHeight: wide ? 42 : 34 }} text={d.text || d.symbols.map((x) => symbol(x)?.label).join(', ')} links={connect(d, s.events).filter((l) => d.crumbs?.includes(l.event.id))} />
           </Pressable>
           {i === 0 && !find ? help : null}

@@ -51,7 +51,8 @@ export function exampleState(now = new Date()): Pick<State, 'events' | 'nights' 
       // Some dreams come from nowhere, and some days leave nothing behind.
       const other = [...good, ...bad][(i * 5) % (good.length + bad.length)]; if (i % 4 !== 1) add(key, kind, '19:10', note); else add(key, 'did', '19:10', other[3]);
      
-      dreams.push({ id: `xd${i}`, nightKey: key, text, feeling, nightmare, lucid: false, symbols: findSymbols(text), crumbs: connect({ text, nightKey: key, feeling, nightmare }, events).filter((l) => l.why === 'same').map((l) => l.event.id), createdAt: atTime(addDays(key, 1), '07:10').toISOString(), source: 'example' });
+      const title = text.split(/[.!?]/)[0].slice(0, 42);
+      dreams.push({ id: `xd${i}`, nightKey: key, title, text, feeling, nightmare, lucid: i % 11 === 0, symbols: findSymbols(text), crumbs: connect({ text, nightKey: key, feeling, nightmare }, events).filter((l) => l.why === 'same').map((l) => l.event.id), createdAt: atTime(addDays(key, 1), '07:10').toISOString(), source: 'example' });
     }
   }
   // The newest dream shows what an AI would write. Made up like everything else here.

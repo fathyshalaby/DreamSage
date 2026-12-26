@@ -1,8 +1,8 @@
 {
   "expo": {
-    "name": "Nightcrumb",
-    "slug": "nightcrumb",
-    "scheme": "nightcrumb",
+    "name": "DreamSage",
+    "slug": "dreamsage",
+    "scheme": "dreamsage",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -10,13 +10,13 @@
     "backgroundColor": "#C6DDF4",
     "ios": {
       "supportsTablet": false,
-      "bundleIdentifier": "com.nightcrumb.app",
+      "bundleIdentifier": "com.dreamsage.app",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false
       }
     },
     "android": {
-      "package": "com.nightcrumb.app",
+      "package": "com.dreamsage.app",
       "adaptiveIcon": {
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundColor": "#35160B"
@@ -31,7 +31,7 @@
       "bundler": "metro",
       "output": "single",
       "favicon": "./assets/favicon.png",
-      "name": "Nightcrumb",
+      "name": "DreamSage",
       "lang": "en",
       "themeColor": "#C6DDF4"
     },
@@ -70,7 +70,7 @@
       [
         "@kingstinct/react-native-healthkit",
         {
-          "NSHealthShareUsageDescription": "Nightcrumb reads your sleep, workouts, caffeine, sugar and drinks to compare your days with your nights. It stays on this phone.",
+          "NSHealthShareUsageDescription": "DreamSage reads your sleep, workouts, caffeine, sugar and drinks to compare your days with your nights. It stays on this phone.",
           "NSHealthUpdateUsageDescription": false,
           "background": false
         }
@@ -78,8 +78,8 @@
       [
         "expo-speech-recognition",
         {
-          "microphonePermission": "Nightcrumb listens while you tell it your day or your dream, and only then. The sound isn’t kept.",
-          "speechRecognitionPermission": "Nightcrumb turns what you say into text for your day or your dream."
+          "microphonePermission": "DreamSage listens while you tell it your day or your dream, and only then. The sound isn’t kept.",
+          "speechRecognitionPermission": "DreamSage turns what you say into text for your day or your dream."
         }
       ],
       "react-native-health-connect",

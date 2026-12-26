@@ -1,5 +1,5 @@
 {
-  "name": "nightcrumb",
+  "name": "dreamsage",
   "version": "1.0.0",
   "main": "expo-router/entry",
   "dependencies": {
@@ -8,6 +8,7 @@
     "@expo/ui": "~58.2.1",
     "@kingstinct/react-native-healthkit": "^16.2.0",
     "@react-native-async-storage/async-storage": "2.2.0",
+    "@supabase/supabase-js": "^2.121.0",
     "expo": "~58.1.5",
     "expo-build-properties": "~58.0.12",
     "expo-constants": "~58.0.16",
@@ -56,7 +57,9 @@
     "web:parts": "npx --yes esbuild@0.25.12 ../web/parts.ts --bundle --minify-whitespace --format=iife --global-name=NC --outfile=../web/assets/parts.js",
     "web:app": "node scripts/web-app.mjs",
     "art": "node scripts/art.mjs",
-    "lint": "expo lint"
+    "lint": "expo lint",
+    "build": "expo export --platform web",
+    "e2e": "node ../e2e/smoke.mjs"
   },
   "private": true
 }

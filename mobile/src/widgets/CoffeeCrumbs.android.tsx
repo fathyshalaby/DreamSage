@@ -6,7 +6,7 @@ import type { CrumbProps } from './types';
 const CoffeeCrumbs = (props: CrumbProps) => {
   'widget';
   return (
-    <Box modifiers={[openURL('nightcrumb://'), fillMaxSize(), background('#FFD24A'), cornerRadius(24), paddingAll(16)]}>
+    <Box modifiers={[openURL('dreamsage://'), fillMaxSize(), background('#FFD24A'), cornerRadius(24), paddingAll(16)]}>
       <Column>
         <Text color="#35160B" style={{ fontSize: 18, fontWeight: '700' }}>{props.headline ?? 'No coffee yet'}</Text>
         <Text color="#35160B" style={{ fontSize: 13 }}>{props.detail ?? 'Log one to see how long it lasts'}</Text>

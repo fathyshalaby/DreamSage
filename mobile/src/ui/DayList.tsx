@@ -13,7 +13,7 @@ export function DayList({ events }: { events: DayEvent[] }) {
         <Pressable key={e.id} role="link" aria-label={`Change ${labelOf(e.kind)} at ${clock(e.at)}`} onPress={() => router.push(`/log?id=${e.id}`)}
           style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 58, opacity: pressed ? 0.6 : 1 })}>
           <Thing kind={e.kind} size={36} bites={1} />
-          <View style={{ flex: 1 }}><T>{labelOf(e.kind)}</T>{e.note ? <T look="small" soft>{e.note}</T> : null}</View>
+          <View style={{ flex: 1 }}><T>{labelOf(e.kind)}{e.level ? ` · ${e.level}/5` : ''}{e.minutes ? ` · ${e.minutes} min` : ''}</T>{e.note ? <T look="small" soft>{e.note}</T> : null}</View>
           <T soft style={{ fontVariant: ['tabular-nums'] }}>{clock(e.at)}</T>
         </Pressable>
       ))}

@@ -54,7 +54,8 @@ function Bite({ onStart }: { onStart: () => void }) {
             <Button label="Set your own table" onPress={onStart} />
           </View>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: wide ? 'flex-start' : 'space-between', columnGap: 32, marginTop: 6 }}>
-            <TextButton label="Look around first" onPress={() => { actions.loadExample(); setTimeout(() => router.replace('/'), 0); }} />
+            <TextButton label="Load sample week" onPress={() => { actions.loadSampleWeek(); setTimeout(() => router.replace('/'), 0); }} />
+            <TextButton label="Load sample month" onPress={() => { actions.loadExample(); setTimeout(() => router.replace('/'), 0); }} />
             <TextButton label="I have a backup" onPress={async () => { try { const j = await pickBackup(); if (j) { actions.restore(j); setTimeout(() => router.replace('/'), 0); } } catch (e) { setMsg(e instanceof Error ? e.message : 'That file couldn’t be read.'); } }} />
           </View>
           {msg ? <T aria-live="polite">{msg}</T> : null}

@@ -10,7 +10,7 @@ const CoffeeCrumbs = (props: CrumbProps, env: WidgetEnvironment) => {
   const lock = env.widgetFamily !== 'systemSmall';
   if (env.widgetFamily === 'accessoryInline') return <Text>{headline}</Text>;
   return (
-    <VStack alignment="leading" spacing={4} modifiers={[containerBackground('#FFD24A', 'widget'), widgetURL('nightcrumb://')]}>
+    <VStack alignment="leading" spacing={4} modifiers={[containerBackground('#FFD24A', 'widget'), widgetURL('dreamsage://')]}>
       <Text modifiers={lock ? [font({ size: 15, weight: 'semibold' })] : [font({ size: 19, weight: 'bold' }), foregroundStyle('#35160B')]}>{headline}</Text>
       <Text modifiers={lock ? [font({ size: 13 })] : [font({ size: 13 }), foregroundStyle('#35160B')]}>{detail}</Text>
     </VStack>

@@ -1,5 +1,5 @@
 /**
- * Everything in Nightcrumb has a bite taken out of it, and the missing piece turns up as a crumb in the night.
+ * Everything in DreamSage has a bite taken out of it, and the missing piece turns up as a crumb in the night.
  * Drawings are plain paths on a 100 by 100 board standing on y=94, shared by the app, the site and the film.
  */
 export const INK = { K: '#35160B', T: '#D98A2B', B: '#FFD24A', M: '#FFFFFF', J: '#B8143A', P: '#C6DDF4' } as const;

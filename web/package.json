@@ -1,5 +1,5 @@
 {
-  "name": "nightcrumb-web",
+  "name": "dreamsage-web",
   "private": true,
   "type": "module",
   "scripts": { "test": "node --test src/closer.test.mjs" },

@@ -11,6 +11,7 @@ import { healthAvailable, healthName, readHealth } from '../../lib/health';
 import { canInstall, install, installed, isAppleTouch, onInstallChange } from '../../lib/install';
 import { setReminders } from '../../lib/reminders';
 import { pickBackup, saveBackup } from '../../lib/files';
+import { pullJournal, pushJournal, syncAvailable } from '../../lib/sync';
 
 const web = Platform.OS === 'web';
 
@@ -25,7 +26,9 @@ export default function You() {
   return (
     <Screen>
       <T look="title">You</T><Gap h={20} />
-      {s.usingExample ? <Napkin style={{ marginBottom: 32 }}><T look="loud">This data is made up</T><Gap h={8} /><T>Clear it to start your own. Anything you added yourself stays.</T><Gap h={14} /><Button label="Clear the made-up data" onPress={actions.clearExample} /></Napkin> : null}
+      {s.usingExample ? <Napkin style={{ marginBottom: 32 }}><T look="loud">This data is made up</T><Gap h={8} /><T>Clear it to start your own. Anything you added yourself stays.</T><Gap h={14} /><Button label="Clear the made-up data" onPress={actions.clearExample} /></Napkin> : (
+        <Napkin style={{ marginBottom: 32 }}><T look="loud">Try the journal first</T><Gap h={8} /><T>Load a made-up week to log around, or a made-up month so the pattern view has enough nights to compare.</T><Gap h={14} /><View style={{ gap: 10 }}><Button quiet label="Load sample week" onPress={actions.loadSampleWeek} /><Button quiet label="Load sample month" onPress={actions.loadExample} /></View></Napkin>
+      )}
 
       <T look="head">What comes first</T><Gap h={12} />
       <Wrap><Chip radio label="Better mornings" on={s.lens === 'sharp'} onPress={() => actions.patch({ lens: 'sharp' })} /><Chip radio label="My dreams" on={s.lens === 'dreams'} onPress={() => actions.patch({ lens: 'dreams' })} /></Wrap>
@@ -49,7 +52,8 @@ export default function You() {
       </>)}
 
       <Gap h={40} /><T look="head">Your data</T><Gap h={8} />
-      <T>{web ? 'It’s saved in this browser and nowhere else. If you clear your browsing data, it’s gone, and we can’t get it back. A backup also moves you to the phone app.' : 'It’s saved on this phone and nowhere else. If you lose the phone, we can’t get it back, so keep a backup.'}</T><Gap h={10} />
+      <T>{web ? 'It’s saved in this browser and nowhere else unless you connect Supabase. If you clear your browsing data, it’s gone, and we can’t get it back. A backup also moves you to the phone app.' : 'It’s saved on this phone and nowhere else unless you connect Supabase. If you lose the phone, we can’t get it back, so keep a backup.'}</T><Gap h={10} />
+      {syncAvailable() ? <><T>Cloud sync is available. Nothing is sent until you tap.</T><Gap h={10} /><View style={{ gap: 10 }}><Button quiet label="Upload this journal" onPress={() => attempt('sync', () => pushJournal())} /><Button quiet label="Download the synced journal" onPress={() => attempt('sync', () => pullJournal())} /></View>{note('sync')}<Gap h={10} /></> : <><T look="small" soft>This copy is running locally. Cloud sync stays off until a Supabase project is connected.</T><Gap h={10} /></>}
       <T>A dream only goes to an AI if you send it one. You’re asked every time, and you see what goes out.</T>{ai ? <TextButton label={ai === 1 ? 'Remove what the AI wrote about a dream' : `Remove what the AI wrote about ${ai} dreams`} onPress={actions.removeReadings} /> : null}<Gap h={16} />
       <View style={{ gap: 10 }}><Button quiet label="Save a backup" onPress={() => attempt('data', () => saveBackup(actions.backup()))} /><Button quiet label="Restore a backup" onPress={() => attempt('data', async () => { const j = await pickBackup(); if (!j) return; actions.restore(j); return 'Restored.'; })} /></View>{note('data')}<Gap h={8} />
       {s.voiceOut ? <><T soft style={{ marginTop: 10 }}>When you talk, {web ? 'your browser' : 'your phone'} may use its maker’s speech service to turn it into text. You allowed that.</T><TextButton label="Ask me again next time" onPress={() => actions.patch({ voiceOut: undefined, voiceHereFailed: undefined })} /></> : null}

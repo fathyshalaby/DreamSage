@@ -9,7 +9,7 @@ document.querySelectorAll('[data-act]').forEach((el) => el.addEventListener('cli
   else for (let b = 0; b < 2; b++) put(`b${i}${b}`, true);
 }));
 // The app picks this up in the same browser, so nobody has to answer the same question twice.
-const hand = (text) => { try { localStorage.setItem('nightcrumb.handover', JSON.stringify({ lens, suspect, text })); } catch { /* A browser that blocks storage still gets the app. */ } };
+const hand = (text) => { try { localStorage.setItem('dreamsage.handover', JSON.stringify({ lens, suspect, text })); } catch { /* A browser that blocks storage still gets the app. */ } };
 document.querySelectorAll('[data-app]').forEach((a) => a.addEventListener('click', () => hand()));
 document.querySelector('[data-dream]')?.addEventListener('submit', (e) => { e.preventDefault(); const t = e.target.querySelector('textarea').value.trim(); hand(t || undefined); location.href = '/app'; });
 
