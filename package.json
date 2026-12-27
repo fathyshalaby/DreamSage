@@ -1,0 +1,20 @@
+{
+  "name": "dreamsage",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Open-source dream journal that compares daytime habits with sleep and dream patterns.",
+  "license": "MIT",
+  "scripts": {
+    "postinstall": "npm install --prefix mobile && npm install --prefix web",
+    "dev": "npm run web --prefix mobile",
+    "web": "npm run web --prefix mobile",
+    "test": "npm test --prefix mobile && npm test --prefix web",
+    "typecheck": "npm run typecheck --prefix mobile",
+    "lint": "npm run lint --prefix mobile",
+    "build": "npm run web:app --prefix mobile && node web/src/build.mjs",
+    "e2e": "node e2e/smoke.mjs"
+  },
+  "devDependencies": {
+    "playwright": "^1.66.1"
+  }
+}

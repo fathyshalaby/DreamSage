@@ -1,0 +1,12 @@
+// The pictures that show when someone sends a link. Needs Playwright: NODE_PATH=$(npm root -g) node web/src/share.mjs
+import { createRequire } from 'node:module'; import fs from 'node:fs'; import { C, LOUD, crumbInk, pillow, spill, thing, wordmark } from './draw.mjs';
+const { chromium } = createRequire(import.meta.url)('playwright'); const out = new URL('../assets/', import.meta.url).pathname;
+const font = (f) => `data:font/woff2;base64,${fs.readFileSync(`${out}${f}.woff2`).toString('base64')}`;
+const bed = (w, items) => `<div style="position:absolute;left:0;right:0;bottom:0;height:150px;background:${C.crust}"><div style="position:absolute;left:0;right:0;bottom:44px;height:80px;border-bottom:6px solid #fff"><div style="position:absolute;right:0;bottom:0;width:${w}px">${pillow('100%', 78)}</div>${items}</div></div>`;
+const pages = {
+  sharp: `<body style="background:${C.plate};color:${C.crust}"><h1 style="font-size:122px;width:760px">Bad night? Check your plate.</h1><div style="position:absolute;right:70px;bottom:118px;width:440px">${thing('coffee', '100%', { bites: 2 })}</div>${bed(170, spill(50, crumbInk('coffee'), { trail: 15, size: 34, seed: 2 }) + spill(8, crumbInk('fastfood'), { size: 30, seed: 7 }) + spill(22, crumbInk('sweet'), { size: 32, seed: 12 }))}`,
+  dreams: `<body style="background:${C.crust};color:#fff"><h1 style="font-size:104px;width:800px">Your dream has crumbs of yesterday in it.</h1><div style="position:absolute;right:44px;top:120px;width:380px">${thing('sweet', '100%', { bites: 3, bg: C.crust })}</div>${bed(230, spill(9, C.trail, { trail: 7, size: 34, seed: 3 }) + spill(38, C.toast, { size: 32, seed: 8 }) + spill(55, '#E0446A', { size: 34, seed: 11 }))}`,
+};
+const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1200, height: 630 } });
+for (const [name, body] of Object.entries(pages)) { await p.setContent(`<style>@font-face{font-family:'Bowlby One';src:url(${font('loud')})}body{margin:0;height:630px;position:relative;overflow:hidden}h1{position:absolute;left:60px;top:104px;margin:0;${LOUD};line-height:.98;letter-spacing:-.02em}</style>${body}<div style="position:absolute;left:60px;top:40px">${wordmark(38, name === 'dreams' ? C.butter : C.crust, name === 'dreams' ? C.crust : C.plate)}</div>`); await p.evaluate(() => document.fonts.ready); await p.screenshot({ path: `${out}share-${name}.jpg`, type: 'jpeg', quality: 90 }); }
+await b.close();

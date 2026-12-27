@@ -1,0 +1,10 @@
+{
+  "name": "dreamsage-web",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node --test src/closer.test.mjs" },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
+    "@neondatabase/serverless": "^1.0.0"
+  }
+}
