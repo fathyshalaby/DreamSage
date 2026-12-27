@@ -10,6 +10,7 @@ export const KINDS: Record<BuiltinKind, { label: string }> = {
   coffee: { label: 'Coffee' }, sweet: { label: 'Sweets' }, fastfood: { label: 'Fast food' }, latemeal: { label: 'Late meal' },
   alcohol: { label: 'Alcohol' }, workout: { label: 'Workout' }, stress: { label: 'Stress' }, mind: { label: 'On my mind' },
   screens: { label: 'Phone in bed' }, dairy: { label: 'Cheese or milk' }, nap: { label: 'Nap' }, calm: { label: 'Wind-down' }, did: { label: 'Something I did' },
+  meeting: { label: 'Meetings' }, lateevent: { label: 'Late evening event' },
 };
 export const KIND_ORDER = Object.keys(KINDS) as BuiltinKind[];
 
@@ -19,7 +20,7 @@ export const labelOf = (k: DayKind): string => (isOwn(k) ? k.slice(4) : KINDS[k]
 export const inline = (k: DayKind) => (isOwn(k) ? k.slice(4) : labelOf(k).toLowerCase());
 /** These say nothing without a few words. They are for dreams, and stay out of the statistics. */
 export const needsWords = (k?: DayKind) => k === 'mind' || k === 'did';
-export const artOf = (k: DayKind) => (isOwn(k) ? 'own' : k);
+export const artOf = (k: DayKind) => (isOwn(k) || k === 'meeting' || k === 'lateevent' ? 'own' : k);
 export const makeOwn = (name: string): OwnKind | undefined => { const n = name.trim().replace(/\s+/g, ' ').slice(0, 24); return n ? `own:${n}` : undefined; };
 export const isKind = (k: unknown): k is DayKind => typeof k === 'string' && (k in KINDS || (k.startsWith('own:') && k.length > 4));
 

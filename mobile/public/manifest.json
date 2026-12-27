@@ -1,6 +1,6 @@
 {
-  "name": "DreamSage",
-  "short_name": "DreamSage",
+  "name": "Somnia",
+  "short_name": "Somnia",
   "description": "Log your day in a tap, answer in the morning, and see what turns up in your night.",
   "id": "/app/",
   "start_url": "%BASE%/",

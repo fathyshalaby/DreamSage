@@ -14,8 +14,8 @@ const clear = (d: Pick<Dream, 'text' | 'nightKey' | 'feeling' | 'nightmare'>) =>
 const KEY = 'dreamsage.v1';
 const OLD_KEY = 'nightcrumb.v1';
 export const EMPTY: State = {
-  onboarded: false, lens: 'sharp', bedtime: '23:00', waketime: '07:30', own: [], events: [], nights: [], dreams: [], closedDays: [], results: [],
-  reminders: false, healthConnected: false, usingExample: false,
+  onboarded: false, lens: 'dreams', bedtime: '23:00', waketime: '07:30', own: [], events: [], nights: [], dreams: [], closedDays: [], results: [],
+  reminders: false, healthConnected: false, calendarConnected: false, googleCalendar: false, usingExample: false, ambient: 'auto', goals: [],
 };
 let state: State = EMPTY;
 const subs = new Set<() => void>();
@@ -113,7 +113,7 @@ export const actions = {
   startExperiment(exposure: string, startKey = dayKeyOf(new Date())) { set({ experiment: planExperiment(exposure, startKey) }); },
   /** Ends the test and keeps what it found. */
   finishExperiment(r: TestResult) { set({ experiment: undefined, results: [r, ...state.results.filter((x) => x.id !== r.id)] }); },
-  loadExample() { set({ ...EMPTY, ...exampleState(), usingExample: true, onboarded: true, lens: 'dreams' }); },
+  loadExample() { set({ ...EMPTY, ...exampleState(), usingExample: true, onboarded: true, lens: state.lens, ambient: state.ambient, goals: state.goals }); },
   /** A shorter sample so a reviewer can try a week of days and dreams without waiting. Patterns still need more nights. */
   loadSampleWeek() {
     const full = exampleState(); const from = addDays(dayKeyOf(new Date()), -7);
@@ -121,7 +121,7 @@ export const actions = {
     const nights = full.nights.filter((n) => n.key >= from);
     const dreams = full.dreams.filter((d) => d.nightKey >= from);
     const closedDays = full.closedDays.filter((k) => k >= from);
-    set({ ...EMPTY, events, nights, dreams, closedDays, usingExample: true, onboarded: true, lens: 'dreams' });
+    set({ ...EMPTY, events, nights, dreams, closedDays, usingExample: true, onboarded: true, lens: state.lens, ambient: state.ambient, goals: state.goals });
   },
   /** Removes example records only. */
   clearExample() {
@@ -134,9 +134,16 @@ export const actions = {
   removeReadings() { set({ dreams: state.dreams.map((d) => (d.reading && d.source !== 'example' ? { ...d, reading: undefined } : d)) }); },
   restore(json: string) {
     const d = JSON.parse(json);
-    if (!['nightcrumb', 'dreamsage'].includes(d?.app) || !Array.isArray(d.data?.events) || !Array.isArray(d.data?.nights) || !Array.isArray(d.data?.dreams)) throw new Error(`This isn’t a ${APP} backup.`);
+    if (!['nightcrumb', 'dreamsage', 'somnia'].includes(d?.app) || !Array.isArray(d.data?.events) || !Array.isArray(d.data?.nights) || !Array.isArray(d.data?.dreams)) throw new Error(`This isn’t a ${APP} backup.`);
     set({ ...EMPTY, ...d.data, experiment: d.data.experiment?.exposure ? d.data.experiment : undefined, onboarded: true });
   },
-  backup: () => JSON.stringify({ app: 'dreamsage', version: 1, data: state }, null, 2),
+  backup: () => JSON.stringify({ app: 'somnia', version: 1, data: state }, null, 2),
+  replayOnboarding() { set({ onboarded: false }); },
+  mergeCalendar(events: Omit<DayEvent, 'source'>[], source: Source = 'calendar') {
+    const have = new Set(state.events.map((e) => e.id));
+    const fresh = events.filter((e) => !have.has(e.id)).map((e) => ({ ...e, source }));
+    set({ events: [...state.events, ...fresh], calendarConnected: source === 'calendar' ? true : state.calendarConnected, googleCalendar: source === 'google' ? true : state.googleCalendar });
+    return fresh.length;
+  },
   async deleteEverything() { set({ ...EMPTY }); await writing; await AsyncStorage.removeItem(KEY); await AsyncStorage.removeItem(OLD_KEY); },
 };

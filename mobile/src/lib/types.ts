@@ -2,12 +2,12 @@ export type Lens = 'sharp' | 'dreams';
 
 export type BuiltinKind =
   | 'coffee' | 'alcohol' | 'sweet' | 'fastfood' | 'latemeal' | 'dairy'
-  | 'workout' | 'nap' | 'stress' | 'screens' | 'calm' | 'mind' | 'did';
+  | 'workout' | 'nap' | 'stress' | 'screens' | 'calm' | 'mind' | 'did' | 'meeting' | 'lateevent';
 /** People add their own suspects. The name they typed is part of the kind, so nothing has to be looked up. */
 export type OwnKind = `own:${string}`;
 export type DayKind = BuiltinKind | OwnKind;
 
-export type Source = 'app' | 'widget' | 'health' | 'example';
+export type Source = 'app' | 'widget' | 'health' | 'example' | 'calendar' | 'google';
 
 export interface DayEvent { id: string; kind: DayKind; at: string; note?: string; source: Source; /** Stress from 1 (low) to 5 (high), when they logged it. */ level?: number; /** Minutes of screen time, when they logged it. */ minutes?: number }
 
@@ -64,7 +64,11 @@ export interface State {
   results: TestResult[];
   reminders: boolean;
   healthConnected: boolean;
+  calendarConnected: boolean;
+  googleCalendar: boolean;
   usingExample: boolean;
+  ambient?: 'auto' | 'dawn' | 'day' | 'night';
+  goals?: string[];
   /** The language they speak in, when it isn't the phone's. */
   tongue?: string;
   /** They agreed that the phone's or browser's speech service may hear them. */

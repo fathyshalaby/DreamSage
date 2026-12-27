@@ -3,7 +3,7 @@ import { Platform, Switch, View } from 'react-native';
 import { router } from 'expo-router';
 import { Button, Chip, Gap, Napkin, Screen, T, TextButton, TimeField, Thing, Wrap } from '../../ui/kit';
 import { Table } from '../../ui/Table';
-import { C } from '../../ui/theme';
+import { C, SPACE } from '../../ui/theme';
 import { APP } from '../../lib/brand';
 import { labelOf, needsWords } from '../../lib/kinds';
 import { actions, useStore } from '../../lib/store';
@@ -12,6 +12,7 @@ import { canInstall, install, installed, isAppleTouch, onInstallChange } from '.
 import { setReminders } from '../../lib/reminders';
 import { pickBackup, saveBackup } from '../../lib/files';
 import { pullJournal, pushJournal, syncAvailable } from '../../lib/sync';
+import { calendarAvailable, calendarName, googleConfigured, readDeviceCalendar, readGoogleCalendar, sampleCalendarEvents } from '../../lib/calendar';
 
 const web = Platform.OS === 'web';
 
@@ -25,14 +26,25 @@ export default function You() {
   const times = (p: { bedtime?: string; waketime?: string }) => { actions.patch(p); if (s.reminders) setReminders(true, p.bedtime ?? s.bedtime, p.waketime ?? s.waketime).catch(() => {}); };
   return (
     <Screen>
-      <T look="title">You</T><Gap h={20} />
+      <T look="title">You</T><Gap h={SPACE.md} />
+      <T look="head">Mode</T><Gap h={SPACE.sm} />
+      <Wrap>
+        <Chip radio label="Dreamer" on={s.lens === 'dreams'} onPress={() => actions.patch({ lens: 'dreams' })} />
+        <Chip radio label="Performance" on={s.lens === 'sharp'} onPress={() => actions.patch({ lens: 'sharp' })} />
+      </Wrap>
+      <Gap h={SPACE.xs} />
+      <T soft>{s.lens === 'dreams' ? 'Dreamer leads with dreams, symbols, and tone.' : 'Performance leads with sleep score, hours, and daytime triggers.'}</T>
+      <Gap h={SPACE.md} />
+      <T look="head">Ambient light</T><Gap h={SPACE.sm} />
+      <Wrap>{(['auto', 'dawn', 'day', 'night'] as const).map((mode) => <Chip key={mode} radio label={mode === 'auto' ? 'Follow the day' : mode[0].toUpperCase() + mode.slice(1)} on={(s.ambient ?? 'auto') === mode} onPress={() => actions.patch({ ambient: mode })} />)}</Wrap>
+      <Gap h={SPACE.md} />
+      <Button quiet label="Replay onboarding" onPress={() => { actions.replayOnboarding(); router.replace('/welcome'); }} />
+      <Gap h={SPACE.lg} />
       {s.usingExample ? <Napkin style={{ marginBottom: 32 }}><T look="loud">This data is made up</T><Gap h={8} /><T>Clear it to start your own. Anything you added yourself stays.</T><Gap h={14} /><Button label="Clear the made-up data" onPress={actions.clearExample} /></Napkin> : (
         <Napkin style={{ marginBottom: 32 }}><T look="loud">Try the journal first</T><Gap h={8} /><T>Load a made-up week to log around, or a made-up month so the pattern view has enough nights to compare.</T><Gap h={14} /><View style={{ gap: 10 }}><Button quiet label="Load sample week" onPress={actions.loadSampleWeek} /><Button quiet label="Load sample month" onPress={actions.loadExample} /></View></Napkin>
       )}
 
-      <T look="head">What comes first</T><Gap h={12} />
-      <Wrap><Chip radio label="Better mornings" on={s.lens === 'sharp'} onPress={() => actions.patch({ lens: 'sharp' })} /><Chip radio label="My dreams" on={s.lens === 'dreams'} onPress={() => actions.patch({ lens: 'dreams' })} /></Wrap>
-      <Gap h={34} /><T look="head">Your suspect</T><Gap h={12} />
+      <T look="head">Your suspect</T><Gap h={12} />
       {choose ? <Table picked={s.suspect} only={(k) => !needsWords(k)} start={99} onPick={(suspect) => { actions.patch({ suspect }); setChoose(false); }} /> : <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>{s.suspect ? <Thing kind={s.suspect} size={56} /> : null}<View style={{ flex: 1 }}><T>{s.suspect ? labelOf(s.suspect) : 'You haven’t named one.'}</T><TextButton label={s.suspect ? 'Suspect something else' : 'Name one'} onPress={() => setChoose(true)} /></View></View>}
       {s.own.length ? <><Gap h={26} /><T look="head">Things you added</T>{s.own.map((k) => <View key={k} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 56 }}><Thing kind={k} size={40} /><T style={{ flex: 1 }}>{labelOf(k)}</T><TextButton label="Remove" name={`Remove ${labelOf(k)}`} onPress={() => actions.removeOwn(k)} /></View>)}<T look="small" soft>Removing one takes it off the table. Days that already have it keep it.</T></> : null}
       <Gap h={34} /><T look="head">Your night</T><Gap h={14} /><View style={{ gap: 14 }}><TimeField label="Bedtime" value={s.bedtime} onChange={(bedtime) => times({ bedtime })} /><TimeField label="Up at" value={s.waketime} onChange={(waketime) => times({ waketime })} /></View>
@@ -47,11 +59,25 @@ export default function You() {
         {!healthAvailable() ? <T look="small" soft style={{ marginTop: 8 }}>Needs the installed app. It isn’t available in Expo Go.</T> : null}{note('health')}
         <Gap h={34} />
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}><View style={{ flex: 1 }}><T look="head">Two reminders a day</T><T>One when you wake up, to catch the dream. One before bed, to clear the table.</T></View>
-          <Switch aria-label="Two reminders a day" value={s.reminders} trackColor={{ true: C.crust, false: '#A9C6E2' }} thumbColor={s.reminders ? C.butter : C.milk} ios_backgroundColor="#A9C6E2" onValueChange={(v) => attempt('rem', async () => { const on = await setReminders(v, s.bedtime, s.waketime); actions.patch({ reminders: on }); if (v && !on) return `Allow notifications for ${APP} in your phone’s settings first.`; })} /></View>{note('rem')}
+          <Switch aria-label="Two reminders a day" value={s.reminders} trackColor={{ true: C.plum, false: '#C9B8C8' }} thumbColor={s.reminders ? C.gold : C.pearl} ios_backgroundColor="#C9B8C8" onValueChange={(v) => attempt('rem', async () => { const on = await setReminders(v, s.bedtime, s.waketime); actions.patch({ reminders: on }); if (v && !on) return `Allow notifications for ${APP} in your phone’s settings first.`; })} /></View>{note('rem')}
         <Gap h={34} /><T look="head">Widgets</T><T>Log a coffee without opening the app.</T><TextButton label="See the widgets" onPress={() => router.push('/widgets')} />
       </>)}
 
-      <Gap h={40} /><T look="head">Your data</T><Gap h={8} />
+      <Gap h={SPACE.lg} /><T look="head">Sources</T><Gap h={SPACE.sm} />
+      <T>Calendar meetings and late evening events can become daytime triggers. Without device access or Google keys, Somnia can load sample calendar events.</T>
+      <Gap h={SPACE.sm} />
+      <View style={{ gap: SPACE.xs }}>
+        <Button quiet label={calendarAvailable() ? `Connect ${calendarName}` : 'Load sample calendar events'} onPress={() => attempt('cal', async () => {
+          const events = calendarAvailable() ? await readDeviceCalendar() : sampleCalendarEvents();
+          const n = actions.mergeCalendar(events, calendarAvailable() ? 'calendar' : 'example');
+          return n ? `Added ${n} calendar signals.` : 'No new calendar events.';
+        })} />
+        <Button quiet label={googleConfigured() ? 'Connect Google Calendar' : 'Load sample Google Calendar events'} onPress={() => attempt('cal', async () => {
+          const n = actions.mergeCalendar(await readGoogleCalendar(), googleConfigured() ? 'google' : 'example');
+          return `Added ${n} calendar signals.`;
+        })} />
+      </View>{note('cal')}
+      <Gap h={SPACE.lg} /><T look="head">Your data</T><Gap h={8} />
       <T>{web ? 'It’s saved in this browser and nowhere else unless you connect Supabase. If you clear your browsing data, it’s gone, and we can’t get it back. A backup also moves you to the phone app.' : 'It’s saved on this phone and nowhere else unless you connect Supabase. If you lose the phone, we can’t get it back, so keep a backup.'}</T><Gap h={10} />
       {syncAvailable() ? <><T>Cloud sync is available. Nothing is sent until you tap.</T><Gap h={10} /><View style={{ gap: 10 }}><Button quiet label="Upload this journal" onPress={() => attempt('sync', () => pushJournal())} /><Button quiet label="Download the synced journal" onPress={() => attempt('sync', () => pullJournal())} /></View>{note('sync')}<Gap h={10} /></> : <><T look="small" soft>This copy is running locally. Cloud sync stays off until a Supabase project is connected.</T><Gap h={10} /></>}
       <T>A dream only goes to an AI if you send it one. You’re asked every time, and you see what goes out.</T>{ai ? <TextButton label={ai === 1 ? 'Remove what the AI wrote about a dream' : `Remove what the AI wrote about ${ai} dreams`} onPress={actions.removeReadings} /> : null}<Gap h={16} />

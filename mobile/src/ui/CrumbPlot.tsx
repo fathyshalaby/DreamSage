@@ -12,7 +12,7 @@ export function CrumbPlot({ p }: { p: Pattern }) {
   const [withIt, without] = sidesOf(p.exposure); const rate = p.outcome === 'nightmare' || p.outcome === 'headache';
   const head = (indent: number) => <View style={{ flexDirection: 'row', gap: 10, paddingLeft: indent, paddingBottom: 6 }}><T look="strong" style={{ flex: 1, fontSize: 15, lineHeight: 20 }}>{withIt}</T><T look="strong" style={{ flex: 1, fontSize: 15, lineHeight: 20 }}>{without}</T></View>;
   if (rate) {
-    const side = (v: number[]) => { const bad = v.filter(Boolean).length; return <View style={{ flex: 1, gap: 8 }}>{pile(bad, C.jam, 18, 1)}{pile(v.length - bad, C.milk, 18, 30)}<T look="small">{bad} of {v.length} nights</T></View>; };
+    const side = (v: number[]) => { const bad = v.filter(Boolean).length; return <View style={{ flex: 1, gap: 8, paddingBottom: 8 }}>{pile(bad, C.jam, 18, 1)}{pile(v.length - bad, C.milk, 18, 30)}<T look="small" style={{ marginTop: 8 }}>{bad} of {v.length} nights</T></View>; };
     return <View role="img" aria-label={`${withIt}: ${p.a.filter(Boolean).length} of ${p.nWith} nights. ${without}: ${p.b.filter(Boolean).length} of ${p.nWithout}.`}>{head(0)}<View style={{ flexDirection: 'row', gap: 10 }}>{side(p.a)}{side(p.b)}</View></View>;
   }
   const words = p.outcome === 'sharp' ? SHARP : SLEPT; const at = (xs: number[], v: number) => xs.filter((x) => Math.round(x) === v).length;

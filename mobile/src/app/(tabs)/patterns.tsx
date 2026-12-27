@@ -22,7 +22,7 @@ const under = (p: Pattern) => {
 /** One comparison: the thing, what the nights say, and the nights themselves. */
 function Full({ p, first, test }: { p: Pattern; first?: boolean; test: boolean }) {
   const wide = useWide();
-  const words = <View style={{ flexDirection: 'row', gap: 12, alignItems: 'center', marginLeft: -8 }}><Thing kind={p.exposure.kind} size={wide ? 190 : 112} bites={2} /><T look="title" aria-level={first ? 1 : 2} style={wide ? { flex: 1, fontSize: 40, lineHeight: 45 } : { flex: 1, fontSize: 27, lineHeight: 31 }}>{says(p)}</T></View>;
+  const words = <View style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}><Thing kind={p.exposure.kind} size={wide ? 88 : 64} />{first ? null : <T look="loud" style={{ flex: 1 }}>{says(p)}</T>}</View>;
   const go = test && canTest(p.exposure.kind) ? <Button label="Find out with a 28-day test" onPress={() => router.push(`/test?x=${encodeURIComponent(p.exposure.id)}`)} /> : null;
   if (wide) return <View style={{ flexDirection: 'row', gap: 72 }}><View style={{ flex: 1, gap: 20 }}>{words}<T>{under(p)}</T>{go ? <View style={{ alignSelf: 'flex-start' }}>{go}</View> : null}</View><View style={{ flex: 1, maxWidth: 520 }}><CrumbPlot p={p} /></View></View>;
   return <View style={{ gap: 18 }}>{words}<CrumbPlot p={p} /><T>{under(p)}</T>{go}</View>;
@@ -55,8 +55,12 @@ export default function Patterns() {
           <On place="butter" style={{ flexDirection: 'row', alignItems: 'center', gap: 16, padding: 22 }}><Thing kind={tx.kind} size={84} bites={over ? 3 : 1} /><View style={{ flex: 1 }}><T look="loud">{over ? 'Your test is done.' : `Testing ${tx.label}`}</T><T style={{ textDecorationLine: 'underline' }}>{over ? 'Open the result' : 'See today and the plan'}</T></View></On>
         </Pressable>
       ) : null}
-      {have < MIN_TOTAL ? <View style={{ marginBottom: 44 }}><T look="title">{have ? `${have} ${have === 1 ? 'night' : 'nights'} in. ${MIN_TOTAL - have} to go.` : 'Nothing to see yet.'}</T><Gap h={18} /><Nights colors={Array(have).fill(C.crust)} of={MIN_TOTAL} label={`${have} of ${MIN_TOTAL} nights`} /><Gap h={14} /><T>{have ? '' : 'Log your day and answer in the morning. '}Nothing is called a pattern before there are {MIN_TOTAL} nights, however strong it looks.</T></View> : null}
-      <View style={{ gap: wide ? 80 : 56 }}>{leads.map((p, i) => <Full key={p.id} p={p} first={i === 0 && have >= MIN_TOTAL} test={!x} />)}</View>
+      <T look="small" soft>{s.lens === 'dreams' ? 'Dreamer' : 'Performance'}</T>
+      <Gap h={8} />
+      {leads[0] ? <T look="title">{says(leads[0])}</T> : <T look="title">{have ? `${have} nights in` : 'Nothing to see yet'}</T>}
+      <Gap h={16} />
+      {have < MIN_TOTAL ? <View style={{ marginBottom: 32 }}><Nights colors={Array(have).fill(C.plum)} of={MIN_TOTAL} label={`${have} of ${MIN_TOTAL} nights`} /><Gap h={16} /><T>{have ? '' : 'Log your day and answer in the morning. '}Nothing is called a pattern before there are {MIN_TOTAL} nights, however strong it looks.</T></View> : null}
+      <View style={{ gap: wide ? 48 : 32 }}>{leads.map((p, i) => <Full key={p.id} p={p} first={i === 0 && have >= MIN_TOTAL} test={!x} />)}</View>
       {!suspect ? <View style={{ flexDirection: 'row', gap: 16, alignItems: 'center', marginTop: leads.length ? 40 : 0 }}>{s.suspect && ex ? <Thing kind={s.suspect} size={76} /> : null}<View style={{ flex: 1 }}><T>{s.suspect && ex ? `Your suspect is ${ex.label}. Log it when it happens and it shows up here.` : 'You haven’t named a suspect.'}</T>{s.suspect && ex ? null : <TextButton label="Name one" onPress={() => router.navigate('/you')} />}</View></View> : null}
       {leads.some((p) => p.level === 'lead') ? <><Gap h={14} /><TextButton label="Share a card" onPress={() => router.push('/share')} /></> : null}
       {rest.length ? <View style={{ maxWidth: 680 }}><Gap h={46} /><T look="loud">Everything else</T><Gap h={8} />{(more ? rest : rest.slice(0, 4)).map((p) => <Row key={p.id} p={p} />)}{!more && rest.length > 4 ? <TextButton label={`Show ${rest.length - 4} more`} onPress={() => setMore(true)} /> : null}</View> : null}

@@ -1,13 +1,13 @@
 {
   "expo": {
-    "name": "DreamSage",
+    "name": "Somnia",
     "slug": "dreamsage",
     "scheme": "dreamsage",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
-    "backgroundColor": "#C6DDF4",
+    "backgroundColor": "#F6E4EC",
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "com.dreamsage.app",
@@ -31,9 +31,9 @@
       "bundler": "metro",
       "output": "single",
       "favicon": "./assets/favicon.png",
-      "name": "DreamSage",
+      "name": "Somnia",
       "lang": "en",
-      "themeColor": "#C6DDF4"
+      "themeColor": "#F6E4EC"
     },
     "plugins": [
       [
@@ -49,7 +49,7 @@
         "expo-splash-screen",
         {
           "image": "./assets/splash-icon.png",
-          "backgroundColor": "#C6DDF4",
+          "backgroundColor": "#F6E4EC",
           "imageWidth": 160
         }
       ],
@@ -70,7 +70,7 @@
       [
         "@kingstinct/react-native-healthkit",
         {
-          "NSHealthShareUsageDescription": "DreamSage reads your sleep, workouts, caffeine, sugar and drinks to compare your days with your nights. It stays on this phone.",
+          "NSHealthShareUsageDescription": "Somnia reads your sleep, workouts, caffeine, sugar and drinks to compare your days with your nights. It stays on this phone.",
           "NSHealthUpdateUsageDescription": false,
           "background": false
         }
@@ -78,11 +78,18 @@
       [
         "expo-speech-recognition",
         {
-          "microphonePermission": "DreamSage listens while you tell it your day or your dream, and only then. The sound isn’t kept.",
-          "speechRecognitionPermission": "DreamSage turns what you say into text for your day or your dream."
+          "microphonePermission": "Somnia listens while you tell it your day or your dream, and only then. The sound isn’t kept.",
+          "speechRecognitionPermission": "Somnia turns what you say into text for your day or your dream."
         }
       ],
       "react-native-health-connect",
+      "expo-web-browser",
+      [
+        "expo-calendar",
+        {
+          "calendarPermission": "Somnia reads meeting times so it can compare busy or late days with your sleep and dreams. Events stay on this phone."
+        }
+      ],
       [
         "expo-widgets",
         {

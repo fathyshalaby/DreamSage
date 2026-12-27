@@ -19,6 +19,8 @@ export const EXPOSURES: Exposure[] = [
   { id: 'stress', kind: 'stress', label: 'a stressful day', test: () => true },
   { id: 'screens', kind: 'screens', label: 'your phone in bed', test: () => true },
   { id: 'calm', kind: 'calm', label: 'a wind-down', test: () => true },
+  { id: 'meeting', kind: 'meeting', label: 'a day of meetings', test: () => true },
+  { id: 'lateevent', kind: 'lateevent', label: 'a late evening event', test: () => true },
 ];
 /** The comparison that belongs to a kind. Things on your mind are for dreams, not for statistics. */
 export const exposureFor = (kind: DayKind): Exposure | undefined =>

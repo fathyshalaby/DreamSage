@@ -6,6 +6,8 @@ export interface Found { kind: DayKind; time: string; /** false when nobody said
 
 /** What people call the things on the table. English and German, without accents. */
 const NAMES: Record<Exclude<BuiltinKind, 'mind' | 'did'>, RegExp> = {
+  meeting: /\b(meetings?|standup|stand-up|calls? with|zoom|teams call|besprechung|termin)\b/,
+  lateevent: /\b(late (?:meeting|call|event)|evening (?:meeting|call|event)|after[- ]hours)\b/,
   coffee: /\b(coffees?|espressos?|cappuccinos?|lattes?|flat whites?|americanos?|macchiatos?|cold brew|energy drinks?|red bull|kaffees?|melange|verlangerten?)\b/,
   sweet: /\b(sweets?|chocolates?|cakes?|cookies?|ice cream|cand(?:y|ies)|dou?gh?nuts?|desserts?|biscuits?|brownies?|gummy bears|sugary|pudding|schokolade|kuchen|torte|kekse?|eis|sussigkeiten|susses|nachspeise|nachtisch)\b/,
   fastfood: /\b(fast ?food|burgers?|fries|pizzas?|kebabs?|mcdonald'?s|burger king|kfc|nuggets|takeaway|take-out|takeout|doner|pommes|wurstel)\b/,

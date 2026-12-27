@@ -1,6 +1,6 @@
-# Contributing to DreamSage
+# Contributing to Somnia
 
-Thanks for helping. DreamSage is a local-first dream and daytime journal. Patterns must stay grounded in the user's own logged nights.
+Thanks for helping. Somnia is a local-first dream and daytime journal. Patterns must stay grounded in the user's own logged nights.
 
 ## Setup
 

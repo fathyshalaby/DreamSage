@@ -2,31 +2,32 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <title>DreamSage</title>
+    <title>Somnia</title>
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="description" content="Log your day in a tap, answer in the morning, and see what turns up in your night." />
-    <meta name="theme-color" content="#C6DDF4" />
+    <meta name="theme-color" content="#F6E4EC" />
     <meta name="robots" content="noindex" />
     <link rel="manifest" href="/app/manifest.json" />
     <link rel="apple-touch-icon" href="/app/apple-touch-icon.png" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-title" content="DreamSage" />
+    <meta name="apple-mobile-web-app-title" content="Somnia" />
     <style>
-      html, body { height: 100%; background: #C6DDF4; }
+      html, body { height: 100%; background: #F6E4EC; }
       body { overflow: hidden; -webkit-tap-highlight-color: transparent; }
       #root { display: flex; height: 100dvh; flex: 1; }
       :focus-visible { outline: 3px solid #35160B; outline-offset: 3px; border-radius: 6px; }
       [data-bed] :focus-visible { outline-color: #FFD24A; }
+      [aria-hidden="true"] { display: none !important; }
       @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
     </style>
-  <meta name="theme-color" content="#C6DDF4">
+  <meta name="theme-color" content="#F6E4EC">
 <link rel="icon" href="/app/favicon.ico"/></head>
   <body>
-    <noscript>DreamSage needs JavaScript, because everything you enter stays in your browser instead of on a server.</noscript>
+    <noscript>Somnia needs JavaScript, because everything you enter stays in your browser instead of on a server.</noscript>
     <div id="root"></div>
     <script>
       if ('serviceWorker' in navigator && location.hostname !== 'localhost') window.addEventListener('load', function () { navigator.serviceWorker.register('/app/sw.js', { scope: '/app' || '/' }); });
     </script>
-  <script src="/app/_expo/static/js/web/__expo-metro-runtime-6e3724ee93cf01d4fc4eda69f1d718fc.js" defer></script><script src="/app/_expo/static/js/web/__common-b0fc3f7467c8fa781b262bdf6f627a49.js" defer></script><script src="/app/_expo/static/js/web/entry-b99d9ae3cb6313019a17236fabaa3b9d.js" defer></script>
+  <script src="/app/_expo/static/js/web/__expo-metro-runtime-6e3724ee93cf01d4fc4eda69f1d718fc.js" defer></script><script src="/app/_expo/static/js/web/__common-87714c2111195b8a459eb0f62fdecfe4.js" defer></script><script src="/app/_expo/static/js/web/entry-51b0fe924e052f8f4e5a67ea0ad72e91.js" defer></script>
 </body>
 </html>

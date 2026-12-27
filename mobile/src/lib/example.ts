@@ -38,6 +38,8 @@ export function exampleState(now = new Date()): Pick<State, 'events' | 'nights' 
     const noise = (r() - 0.5) * 1.3;
     const score = (x: number) => Math.max(1, Math.min(5, Math.round(x)));
     const quality = score(4.1 - (late ? 1.1 : 0) - (sweet ? 0.8 : 0) - (fast ? 0.3 : 0) + (gym ? 0.3 : 0) + noise);
+    if (i % 2 === 0) add(key, 'meeting', '10:00', `${1 + (i % 4)} meetings`);
+    if (i % 3 === 0) add(key, 'lateevent', '20:30', 'Late sample call');
     const sharp = score(4.2 - (late ? 1.5 : 0) - (sweet ? 0.4 : 0) + (gym ? 0.3 : 0) + (r() - 0.5) * 1.2);
     const nightmare = r() < (sweet ? 0.62 : 0.06) + (stress ? 0.1 : 0);
     const recalled = nightmare || r() < 0.4;

@@ -6,7 +6,7 @@ export const syncAvailable = supabaseConfigured;
 
 async function session() {
   const supabase = getSupabase();
-  if (!supabase) throw new Error('Supabase is not configured. DreamSage is running locally.');
+  if (!supabase) throw new Error('Supabase is not configured. Somnia is running locally.');
   const current = await supabase.auth.getSession();
   if (current.data.session) return { supabase, userId: current.data.session.user.id };
   const signed = await supabase.auth.signInAnonymously();
